@@ -747,36 +747,159 @@
             color: rgba(255, 255, 255, 0.72);
         }
 
-        /* Sketch rooms have a white floor, so the controls under the decks switch to ink. */
-        :root[data-room="sketch"] .bar {
+        /* Rooms with a light floor ("controls": "ink" in skins.json): the controls under the decks switch to ink. */
+        :root[data-controls="ink"] .bar {
             background: rgba(17, 17, 17, 0.86);
         }
 
-        :root[data-room="sketch"] .bar:hover {
+        :root[data-controls="ink"] .bar:hover {
             background: rgba(17, 17, 17, 0.94);
         }
 
-        :root[data-room="sketch"] .bar.active {
+        :root[data-controls="ink"] .bar.active {
             background: var(--copper);
             border-color: #111;
         }
 
-        :root[data-room="sketch"] .hint {
+        :root[data-controls="ink"] .hint {
             color: #111;
             text-shadow: none;
         }
 
-        :root[data-room="sketch"] .captions {
+        :root[data-controls="ink"] .captions {
             background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%);
         }
 
-        :root[data-room="sketch"] .captions p {
+        :root[data-controls="ink"] .captions p {
             color: #111;
             text-shadow: none;
         }
 
-        :root[data-room="sketch"] .cap-next {
+        :root[data-controls="ink"] .cap-next {
             color: rgba(17, 17, 17, 0.6);
+        }
+
+        /* ---------- Room picker: a label on the wall drum ---------- */
+
+        .room-pick {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: left 1.1s cubic-bezier(0.65, 0, 0.25, 1), top 1.1s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.3s ease;
+            z-index: 7;
+        }
+
+        .room-pick.off {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .drum-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px 4px;
+            font-family: var(--cond);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            color: var(--drum-ink, #fff);
+            background: none;
+            border: 1.5px solid currentColor;
+            border-radius: 999px;
+            cursor: pointer;
+            opacity: 0.85;
+            transition: opacity 0.2s ease;
+        }
+
+        .drum-label:hover, .drum-label[aria-expanded="true"] {
+            opacity: 1;
+        }
+
+        .drum-label .k {
+            font-weight: 400;
+            opacity: 0.75;
+        }
+
+        .drum-label svg {
+            width: 10px;
+            height: 10px;
+        }
+
+        .room-menu {
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 10px);
+            transform: translateX(-50%);
+            width: 272px;
+            max-height: min(440px, 62vh);
+            overflow-y: auto;
+            padding: 6px;
+            background: var(--glass-strong);
+            border: 1px solid var(--line);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+        }
+
+        .room-menu .head {
+            padding: 6px 8px 8px;
+            font-family: var(--mono);
+            font-size: 10.5px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .room-opt {
+            display: grid;
+            grid-template-columns: 64px 1fr 14px;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 6px 8px;
+            text-align: left;
+            color: #fff;
+            background: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .room-opt:hover, .room-opt:focus-visible {
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            border-color: var(--line-soft);
+        }
+
+        .room-opt img, .room-opt .thumb {
+            width: 64px;
+            height: 36px;
+            object-fit: cover;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid var(--line-soft);
+        }
+
+        .room-opt .nm {
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        .room-opt .sub {
+            display: block;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .room-opt .tick {
+            color: var(--copper-lt);
+            visibility: hidden;
+        }
+
+        .room-opt[aria-checked="true"] .tick {
+            visibility: visible;
         }
 
         /* ---------- Overlays ---------- */
@@ -1187,6 +1310,15 @@
 
         <div class="captions" id="captions" aria-hidden="true"><p class="cap-now" id="capNow"></p><p class="cap-next" id="capNext"></p></div>
 
+        <!-- Room picker: a label on the wall drum; listeners choose a room style -->
+        <div class="room-pick off" id="roomPick">
+            <button class="drum-label" id="drumLabel" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="roomMenu">
+                <span class="k">Room</span><span id="drumLabelName">KŮA Room</span>
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            </button>
+            <div class="room-menu" id="roomMenu" role="menu" aria-label="Choose a room" hidden></div>
+        </div>
+
         <div class="xfader" id="xfader">
             <div class="xfader-row" id="xfaderRow" role="slider" tabindex="0" aria-label="Switch between A and B" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.5" aria-valuetext="Nothing playing">
                 <span>A</span>
@@ -1368,8 +1500,15 @@
             }
         }
 
+        // A room style the listener picked from the drum label (stored per browser). Only rooms marked
+        // "audience": "listener" in skins.json count; the KwaZuri regions stay the Studio's choice.
+        function listenerSkin() {
+            const s = SKINS.get(store.room);
+            return s && s.audience === 'listener' && !brokenSkins.has(s) ? s : null;
+        }
+
         function skinFor(c) {
-            return SKINS.get(FORCED_SKIN) || SKINS.get(c?.skin) || SKINS.get('default');
+            return SKINS.get(FORCED_SKIN) || listenerSkin() || SKINS.get(c?.skin) || SKINS.get('default');
         }
 
         // Deep-merge a skin's calibration nudges over the default positions.
@@ -1410,11 +1549,14 @@
         }
 
         const prefetched = new Set();
+        function prefetchImage(path) {
+            if (!path || prefetched.has(path)) return;
+            prefetched.add(path);
+            new Image().src = roomSrc(path);
+        }
+
         function prefetchSkin(c) {
-            const skin = skinFor(c);
-            if (!skin || prefetched.has(skin.image)) return;
-            prefetched.add(skin.image);
-            new Image().src = roomSrc(skin.image);
+            prefetchImage(skinFor(c)?.image);
         }
 
         // behindWelcome: swap instantly if the welcome card still hides the room, else crossfade.
@@ -1441,8 +1583,10 @@
             const root = document.documentElement.style;
             root.setProperty('--copper', skin.accent || BUILT_IN_SKIN.accent);
             root.setProperty('--copper-lt', skin.accentLight || BUILT_IN_SKIN.accentLight);
-            if (skin.style) document.documentElement.dataset.room = skin.style;
-            else delete document.documentElement.dataset.room;
+            if (skin.controls) document.documentElement.dataset.controls = skin.controls;
+            else delete document.documentElement.dataset.controls;
+            document.documentElement.style.setProperty('--drum-ink', skin.labelInk || (skin.style === 'sketch' && skin.ink) || '#fff');
+            updateDrumLabel();
             buildHardware();
             applyCamera();
             mediaKey = '';
@@ -2140,9 +2284,113 @@
             return d <= 1 ? { x, y, d } : null;
         }
 
+        // ---------------------------------------------------------------
+        // Room picker: a label on the lower rim of the wall drum opens a menu of the listener
+        // room styles. The choice follows the listener across collections until they pick
+        // "The collection's room" again.
+        // ---------------------------------------------------------------
+
+        const listenerRooms = () => [...SKINS.values()].filter((s) => s.audience === 'listener' && !brokenSkins.has(s));
+
+        function updateDrumLabel() {
+            const el = $('drumLabelName');
+            if (el) el.textContent = currentSkin.name || 'KŮA Room';
+        }
+
+        // Centred just inside the drum's lower rim, in the room view only.
+        function placeDrumLabel(animate, W, H) {
+            const pick = $('roomPick');
+            if (!pick) return;
+            const d = CONFIG.overlays.drum;
+            const show = view === 'wide' && !FORCED_SKIN && listenerRooms().length > 0;
+            pick.classList.toggle('off', !show);
+            if (!show) {
+                closeRoomMenu();
+                return;
+            }
+            const half = pick.offsetWidth / 2;
+            const x = clamp(cam.tx + d.x * cam.S, half + 8, W - half - 8);
+            const y = clamp(cam.ty + (d.y + d.r * 0.8) * cam.S, 60, H - 140);
+            pick.style.transition = animate ? '' : 'none';
+            pick.style.left = `${x}px`;
+            pick.style.top = `${y}px`;
+        }
+
+        function thumbSrc(path) {
+            if (!path || !path.startsWith('/') || path.startsWith('//')) return path;
+            return `/.netlify/images?url=${encodeURIComponent(path)}&w=256`;
+        }
+
+        function renderRoomMenu() {
+            const chosen = listenerSkin();
+            const col = SKINS.get(collection?.skin) || SKINS.get('default');
+            const opts = [{ id: '', name: "The collection's room", sub: col.name || 'KŮA Room', image: col.image }]
+                .concat(listenerRooms().map((s) => ({ id: s.id, name: s.name, sub: '', image: s.image })));
+            $('roomMenu').innerHTML = `<div class="head">Choose a room</div>` + opts.map((o) => `
+                <button class="room-opt" type="button" role="menuitemradio" data-room="${esc(o.id)}"
+                    aria-checked="${(chosen ? chosen.id === o.id : o.id === '') ? 'true' : 'false'}">
+                    <img alt="" src="${esc(thumbSrc(o.image))}" data-full="${esc(o.image)}" loading="lazy">
+                    <span class="nm">${esc(o.name)}${o.sub ? `<span class="sub">${esc(o.sub)}</span>` : ''}</span>
+                    <span class="tick" aria-hidden="true">✓</span>
+                </button>`).join('');
+            // Where the image service isn't there (a plain local server), fall back to the full file.
+            $('roomMenu').querySelectorAll('img').forEach((img) => {
+                img.addEventListener('error', () => { if (img.src.includes('/.netlify/images')) img.src = img.dataset.full; }, { once: true });
+            });
+        }
+
+        function openRoomMenu() {
+            renderRoomMenu();
+            $('roomMenu').hidden = false;
+            $('drumLabel').setAttribute('aria-expanded', 'true');
+            listenerRooms().forEach((s) => prefetchImage(s.image));
+            ($('roomMenu').querySelector('[aria-checked="true"]') || $('roomMenu').querySelector('.room-opt'))?.focus();
+        }
+
+        function closeRoomMenu(focusLabel = false) {
+            const menu = $('roomMenu');
+            if (!menu || menu.hidden) return;
+            menu.hidden = true;
+            $('drumLabel').setAttribute('aria-expanded', 'false');
+            if (focusLabel) $('drumLabel').focus();
+        }
+
+        function chooseRoom(id) {
+            if (id) store.room = id;
+            else delete store.room;
+            saveStore();
+            closeRoomMenu(true);
+            syncSkin(collection);
+        }
+
+        function initRoomPicker() {
+            const label = $('drumLabel'), menu = $('roomMenu');
+            label.addEventListener('click', () => (menu.hidden ? openRoomMenu() : closeRoomMenu()));
+            menu.addEventListener('click', (e) => {
+                const opt = e.target.closest('.room-opt');
+                if (opt) chooseRoom(opt.dataset.room);
+            });
+            menu.addEventListener('keydown', (e) => {
+                const opts = [...menu.querySelectorAll('.room-opt')];
+                const i = opts.indexOf(document.activeElement);
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeRoomMenu(true);
+                } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    opts[(i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length]?.focus();
+                } else if (e.key === 'Tab') {
+                    closeRoomMenu();
+                }
+            });
+            document.addEventListener('pointerdown', (e) => {
+                if (!e.target.closest('#roomPick')) closeRoomMenu();
+            });
+        }
+
         function initDrum() {
             const stage = $('stage');
-            const blocked = (e) => e.target.closest('.panel, .right-col, .bars, .xfader, .overlay, .toast, .cal') || $('welcome').classList.contains('open')
+            const blocked = (e) => e.target.closest('.panel, .right-col, .bars, .xfader, .room-pick, .overlay, .toast, .cal') || $('welcome').classList.contains('open')
                 || $('vote').classList.contains('open') || $('done').classList.contains('open');
             stage.addEventListener('pointerdown', (e) => {
                 if (blocked(e) || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -2183,6 +2431,7 @@
             scene.style.transform = `translate(${tx}px, ${ty}px) scale(${S})`;
             cam = { tx, ty, S };
             placeSlider(animate, W, H);
+            placeDrumLabel(animate, W, H);
         }
 
         // The slider sits just above what's in shot: the amplifier in the room view, the record
@@ -3504,6 +3753,7 @@
             });
 
             initDrum();
+            initRoomPicker();
             initMediaSession();
             document.addEventListener('visibilitychange', () => {
                 if (document.hidden) {
