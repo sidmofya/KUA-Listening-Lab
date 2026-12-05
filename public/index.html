@@ -747,6 +747,38 @@
             color: rgba(255, 255, 255, 0.72);
         }
 
+        /* Sketch rooms have a white floor, so the controls under the decks switch to ink. */
+        :root[data-room="sketch"] .bar {
+            background: rgba(17, 17, 17, 0.86);
+        }
+
+        :root[data-room="sketch"] .bar:hover {
+            background: rgba(17, 17, 17, 0.94);
+        }
+
+        :root[data-room="sketch"] .bar.active {
+            background: var(--copper);
+            border-color: #111;
+        }
+
+        :root[data-room="sketch"] .hint {
+            color: #111;
+            text-shadow: none;
+        }
+
+        :root[data-room="sketch"] .captions {
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%);
+        }
+
+        :root[data-room="sketch"] .captions p {
+            color: #111;
+            text-shadow: none;
+        }
+
+        :root[data-room="sketch"] .cap-next {
+            color: rgba(17, 17, 17, 0.6);
+        }
+
         /* ---------- Overlays ---------- */
 
         .overlay {
@@ -1409,6 +1441,8 @@
             const root = document.documentElement.style;
             root.setProperty('--copper', skin.accent || BUILT_IN_SKIN.accent);
             root.setProperty('--copper-lt', skin.accentLight || BUILT_IN_SKIN.accentLight);
+            if (skin.style) document.documentElement.dataset.room = skin.style;
+            else delete document.documentElement.dataset.room;
             buildHardware();
             applyCamera();
             mediaKey = '';
