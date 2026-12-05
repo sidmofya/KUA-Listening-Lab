@@ -3055,24 +3055,32 @@
         }
 
         // Share a song or the whole collection. Phones get the native share sheet;
-        // elsewhere the link is copied. The text never reveals anyone's vote.
+        // elsewhere the text is copied. The text never reveals anyone's vote.
+        // A song goes out with the artist's invitation and its own link, exactly once: the link is
+        // written into the text (not passed separately as url, which some apps append to the text).
+        // The link carries no A/B order, so each recipient gets their own blind assignment.
+        const SONG_INVITE = 'I made two versions of this song. Which one would you keep?';
+
         async function share(kind) {
             if (!collection) return;
             const s = kind === 'song' ? song : null;
             const url = linkFor(collection, s);
             const title = `${s ? s.title : collection.name} – AB/noCD`;
-            const text = s
-                ? `Two versions of “${s.title}” by ${s.artist || 'KŮA'}. Listen to A and B, and vote for the one you like better.`
-                : `${collection.name} by KŮA: two versions of every song. You pick.`;
+            const message = s
+                ? `${SONG_INVITE}\n${url}`
+                : `${collection.name} by KŮA: two versions of every song. You pick.\n${url}`;
             if (navigator.share && matchMedia('(pointer: coarse)').matches) {
                 try {
-                    await navigator.share({ title, text, url });
+                    await navigator.share({ title, text: message });
                     return;
                 } catch (e) {
                     if (e.name === 'AbortError') return;
                 }
             }
-            toast(await copyText(url) ? `Link copied – ${url.replace(/^https?:\/\//, '')}` : url);
+            const where = url.replace(/^https?:\/\//, '');
+            toast(await copyText(message)
+                ? `Copied with the link to “${s ? s.title : collection.name}” – ${where}`
+                : message);
         }
 
         function votedCount(c) {
