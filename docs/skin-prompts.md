@@ -157,7 +157,7 @@ lens effects, tilted verticals, wide-angle distortion, any change to furniture p
 ## Listener styles
 
 Sketchbook and the four rooms below are **listener styles**: anyone listening can switch to them from
-the label on the wall drum (`"audience": "listener"` in `public/skins.json`). The KwaZuri regions stay
+the Room menu in the top left (`"audience": "listener"` in `public/skins.json`). The KwaZuri regions stay
 Studio-only. Each prompt below is standalone, like Sketchbook's: attach `public/assets/scene-wide.jpg`
 as the reference image and paste the block alone.
 
