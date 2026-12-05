@@ -433,7 +433,7 @@
         .hint {
             position: absolute;
             left: 50%;
-            bottom: 74px;
+            bottom: 124px;
             transform: translateX(-50%);
             font-size: 13px;
             white-space: nowrap;
@@ -447,11 +447,11 @@
         }
 
         /* Lyrics: the line being sung and, fainter, the next one – only while music plays.
-           Sits just above the buttons, under the record players in every view. */
+           Sits just above the A/B fader, under the record players in every view. */
         .captions {
             position: absolute;
             left: 50%;
-            bottom: 84px;
+            bottom: 116px;
             transform: translateX(-50%);
             width: min(680px, 92%);
             padding: 10px 18px 8px;
@@ -495,17 +495,16 @@
 
         /* While lyrics show, hints move up above them */
         .stage.has-captions .hint {
-            bottom: 156px;
+            bottom: 196px;
         }
 
-        /* A/B slider: a fader slot and cap, so it reads as something to drag. It rides above
-           whatever is in shot (placeSlider), gliding with the camera. */
+        /* A/B slider: a fader slot and cap, so it reads as something to drag. It stays put just
+           above the Play button while the camera travels, so it never slides out from under a finger. */
         .xfader {
             position: absolute;
             left: 50%;
-            top: 50%;
-            transform: translate(-50%, -100%);
-            transition: left 1.1s cubic-bezier(0.65, 0, 0.25, 1), top 1.1s cubic-bezier(0.65, 0, 0.25, 1);
+            bottom: 62px;
+            transform: translateX(-50%);
             width: 240px;
             font-family: var(--mono);
             font-size: 12px;
@@ -579,11 +578,39 @@
             letter-spacing: 0.12em;
             text-transform: uppercase;
             color: rgba(255, 255, 255, 0.75);
+            white-space: nowrap;
             pointer-events: none;
             transition: color 0.3s ease;
         }
 
         .xfader[data-pos=""] .xfader-mid {
+            color: var(--copper-lt);
+        }
+
+        /* Which version is on, beside the fader: the knob shows the camera, this shows the music. */
+        .xfader-now {
+            position: absolute;
+            left: calc(100% + 8px);
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 5px 9px 4px;
+            border-radius: 12px;
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            background: rgba(12, 10, 8, 0.34);
+            border: 1px solid var(--line-soft);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+            pointer-events: none;
+        }
+
+        .xfader-now:empty {
+            display: none;
+        }
+
+        .xfader-now b {
             color: var(--copper-lt);
         }
 
@@ -759,6 +786,11 @@
         :root[data-controls="ink"] .bar.active {
             background: var(--copper);
             border-color: #111;
+        }
+
+        :root[data-controls="ink"] .xfader-row,
+        :root[data-controls="ink"] .xfader-now {
+            background: rgba(17, 17, 17, 0.86);
         }
 
         :root[data-controls="ink"] .hint {
@@ -1230,16 +1262,28 @@
 
             .xfader {
                 width: 200px;
+                bottom: 62px;
+            }
+
+            .xfader-now {
+                left: calc(100% + 6px);
+                padding: 4px 7px 3px;
+                font-size: 10px;
             }
 
             .hint {
-                bottom: 66px;
+                bottom: 120px;
                 font-size: 12px;
             }
 
             .captions {
-                bottom: 58px;
+                bottom: 114px;
                 padding: 8px 10px 6px;
+            }
+
+            /* Room menu label: just "Change room" on a phone; the menu shows which one is on */
+            #drumLabelName {
+                display: none;
             }
 
             .cap-now {
@@ -1251,7 +1295,7 @@
             }
 
             .stage.has-captions .hint {
-                bottom: 120px;
+                bottom: 182px;
             }
         }
 
@@ -1265,10 +1309,6 @@
             }
 
             .captions, .captions p {
-                transition: none;
-            }
-
-            .xfader {
                 transition: none;
             }
 
@@ -1337,7 +1377,7 @@
         <!-- Room picker (top left): listeners choose a room style -->
         <div class="room-pick" id="roomPick" hidden>
             <button class="drum-label" id="drumLabel" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="roomMenu">
-                <span class="k">Room</span><span id="drumLabelName">KŮA Room</span>
+                <span class="k">Change room</span><span id="drumLabelName">KŮA Room</span>
                 <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
             </button>
             <div class="room-menu" id="roomMenu" role="menu" aria-label="Choose a room" hidden></div>
@@ -1346,13 +1386,14 @@
         <div class="xfader" id="xfader">
             <div class="xfader-row" id="xfaderRow" role="slider" tabindex="0" aria-label="Switch between A and B" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.5" aria-valuetext="Nothing playing">
                 <span>A</span>
-                <div class="xfader-track" id="xfaderTrack"><span class="xfader-mid" aria-hidden="true">Room</span><div class="xfader-knob" id="xfaderKnob"></div></div>
+                <div class="xfader-track" id="xfaderTrack"><span class="xfader-mid" aria-hidden="true">Full view</span><div class="xfader-knob" id="xfaderKnob"></div></div>
                 <span>B</span>
             </div>
+            <span class="xfader-now" id="xfaderNow" aria-hidden="true"></span>
         </div>
 
         <div class="bars">
-            <!-- Plays or pauses the version the slider is on; the slider is the only way to switch. -->
+            <!-- Plays or pauses the version the slider is on; the slider and the records switch versions. -->
             <button class="bar" id="barPlay" aria-label="Play version A">
                 <span class="prog"><i id="progPlay"></i></span>
                 <svg class="state" id="statePlay" viewBox="0 0 12 12"></svg>
@@ -1368,7 +1409,7 @@
                 <div class="sent" id="welcomeSent"></div>
                 <h1 style="margin-top:8px">AB/<em>no</em>CD</h1>
                 <p>Every song here comes in two versions. Switch between A and B as often as you like – each one picks up where you left it. When you know which you like better, hit <b>Vote A or B</b>. Your vote helps us know what kind of music to make more of.</p>
-                <button class="cta" type="submit">Enter the room</button>
+                <button class="cta" type="submit" id="enterPlay">Enter the room</button>
             </form>
         </div>
 
@@ -2315,10 +2356,24 @@
         }
 
         // Where a pointer lands on the disc: null when outside, else { x, y, d } in scene units.
-        function drumTarget(e) {
+        // Where a pointer lands in scene units (1600×900), through the current camera.
+        function scenePoint(e) {
             const r = $('stage').getBoundingClientRect();
-            const x = (e.clientX - r.left - cam.tx) / cam.S;
-            const y = (e.clientY - r.top - cam.ty) / cam.S;
+            return { x: (e.clientX - r.left - cam.tx) / cam.S, y: (e.clientY - r.top - cam.ty) / cam.S };
+        }
+
+        // The turntable under each record: tapping it plays that version.
+        function recordTarget(e) {
+            const { x, y } = scenePoint(e);
+            for (const key of ['A', 'B']) {
+                const p = CONFIG.overlays[`rec${key}`];
+                if (Math.abs(x - p.x) <= p.r * 1.3 && y >= p.y - p.r * 0.45 && y <= p.y + p.r * 0.5) return key;
+            }
+            return null;
+        }
+
+        function drumTarget(e) {
+            const { x, y } = scenePoint(e);
             const c = CONFIG.overlays.drum;
             const d = Math.hypot(x - c.x, y - c.y) / c.r;
             return d <= 1 ? { x, y, d } : null;
@@ -2421,7 +2476,11 @@
             stage.addEventListener('pointerdown', (e) => {
                 if (blocked(e) || (e.pointerType === 'mouse' && e.button !== 0)) return;
                 const hit = drumTarget(e);
-                if (!hit) return;
+                if (!hit) {
+                    const rec = recordTarget(e);
+                    if (rec) playRecord(rec);
+                    return;
+                }
                 drumHit(hit.d);
                 drumRipple(hit.x, hit.y, hit.d);
                 if (!store.drumHinted) {
@@ -2431,7 +2490,7 @@
             });
             stage.addEventListener('pointermove', (e) => {
                 if (e.pointerType !== 'mouse') return;
-                stage.style.cursor = !blocked(e) && drumTarget(e) ? 'pointer' : '';
+                stage.style.cursor = !blocked(e) && (drumTarget(e) || (song && recordTarget(e))) ? 'pointer' : '';
             });
         }
 
@@ -2456,23 +2515,6 @@
             scene.style.transition = animate ? '' : 'none';
             scene.style.transform = `translate(${tx}px, ${ty}px) scale(${S})`;
             cam = { tx, ty, S };
-            placeSlider(animate, W, H);
-        }
-
-        // The slider sits just above what's in shot: the amplifier in the room view, the record
-        // player in A or B. Anchors come from the calibrated overlays, so they follow each room.
-        function placeSlider(animate, W, H) {
-            const xf = $('xfader'), o = CONFIG.overlays;
-            const a = view === 'A' ? { x: o.recA.x, y: o.recA.y - 34 }
-                : view === 'B' ? { x: o.recB.x, y: o.recB.y - 34 }
-                : { x: (o.meterL.x + o.meterR.x) / 2, y: o.meterL.face[1] - 38 };
-            const half = xf.offsetWidth / 2, h = xf.offsetHeight;
-            // Always fully on screen, clear of the top edge and of the hint and buttons at the bottom.
-            const x = clamp(cam.tx + a.x * cam.S, half + 8, W - half - 8);
-            const y = clamp(cam.ty + a.y * cam.S, h + 12, H - (songHasCaptions() ? (W > 760 ? 182 : 160) : 100));
-            xf.style.transition = animate ? '' : 'none';
-            xf.style.left = `${x}px`;
-            xf.style.top = `${y}px`;
         }
 
         // ---------------------------------------------------------------
@@ -2889,6 +2931,14 @@
         function togglePlay() {
             if (!song || loading) return;
             pressDeck(playKey(), { keepView: !!live || view !== 'wide' });
+        }
+
+        // Tapping a record plays that version (a record already playing keeps playing).
+        // In the full view the camera stays put; from the other deck's close-up it follows the music.
+        function playRecord(key) {
+            if (!song || loading) return;
+            if (live === key && isPlaying(decks[key])) return;
+            pressDeck(key, { keepView: view === 'wide' });
         }
 
         // Slider middle: pull back to the wide room view and keep the music playing.
@@ -3310,7 +3360,8 @@
             }
             const row = $('xfaderRow');
             row.setAttribute('aria-valuenow', at === 'A' ? '0' : at === 'B' ? '1' : '0.5');
-            row.setAttribute('aria-valuetext', `${live && isPlaying(decks[live]) ? `${live} playing` : 'Nothing playing'}${at ? '' : ' · room view'}`);
+            row.setAttribute('aria-valuetext', `${live && isPlaying(decks[live]) ? `${live} playing` : 'Nothing playing'}${at ? '' : ' · full view'}`);
+            $('xfaderNow').innerHTML = live ? `<b>${live}</b> ${isPlaying(decks[live]) ? 'playing' : 'paused'}` : '';
 
             renderTimes();
             renderGate();
@@ -3387,7 +3438,7 @@
             let hint = '';
             const anyPlaying = isPlaying(decks.A) || isPlaying(decks.B);
             if (loading) hint = 'Pressing records…';
-            else if (!anyPlaying && !$('vote').classList.contains('open')) hint = vote ? `You picked ${vote.choice} · press Play to listen again` : live ? 'Paused · press Play' : 'Press Play, then slide between A and B';
+            else if (!anyPlaying && !$('vote').classList.contains('open')) hint = vote ? `You picked ${vote.choice} · press Play to listen again` : live ? 'Paused · press Play or tap a record' : 'Press Play, or tap a record';
             else if (anyPlaying && (drumHintUntil > performance.now() || (!store.drumHinted && musicTime > 20))) {
                 if (!drumHintUntil) {
                     // Shown once per browser, for a few seconds.
@@ -3396,7 +3447,7 @@
                     saveStore();
                 }
                 const offscreen = view !== 'wide' && $('stage').clientWidth < $('stage').clientHeight;
-                hint = offscreen ? 'Psst – slide to the middle, then tap the circle to drum along' : 'Psst – tap the circle on the wall to drum along';
+                hint = offscreen ? 'Psst – slide to Full view, then tap the circle to drum along' : 'Psst – tap the circle on the wall to drum along';
             }
             if ($('vote').classList.contains('open')) hint = '';
             if ($('hint').textContent !== hint) $('hint').textContent = hint;
@@ -3702,6 +3753,15 @@
             updateUI();
 
             const route = parseRoute();
+            // The song the welcome button starts: the linked one, else the first without a vote.
+            const pick = (() => {
+                const ci = route && route.ci !== -1 ? route.ci : Math.max(0, COLLECTIONS.findIndex((c) => votedCount(c) < c.songs.length));
+                const songs = COLLECTIONS[ci].songs;
+                const si = route && route.si !== -1 ? route.si : Math.max(0, songs.findIndex((s) => !store.votes[s.id]));
+                return { ci, si };
+            })();
+            enter.textContent = `Enter & play “${COLLECTIONS[pick.ci].songs[pick.si].title}”`;
+            enter.focus({ preventScroll: true });
             // A shared link already shows its collection's room behind the welcome card. Not awaited:
             // the room image can take seconds on a phone, and the buttons must work meanwhile.
             const firstSkin = skinFor(route && route.ci !== -1 ? COLLECTIONS[route.ci] : null);
@@ -3711,21 +3771,16 @@
                 $('welcomeSent').textContent = route.si !== -1 ? `You've been sent “${c.songs[route.si].title}”` : `You've been sent ${c.name}`;
             }
 
+            // One tap opens the room and starts A in the full view, with both records in reach.
             $('welcomeForm').addEventListener('submit', (e) => {
                 e.preventDefault();
                 audioCtx();
                 $('welcome').classList.remove('open');
-                if (route && route.ci !== -1) {
-                    collection = COLLECTIONS[route.ci];
-                    if (route.si !== -1) selectSong(route.si);
-                    else selectCollection(route.ci);
-                } else {
-                    const ci = COLLECTIONS.findIndex((c) => votedCount(c) < c.songs.length);
-                    selectCollection(ci === -1 ? 0 : ci);
-                }
+                collection = COLLECTIONS[pick.ci];
+                selectSong(pick.si, { autoplay: 'A', keepView: true });
                 if (route?.missing) toast("That song isn't available any more – here's what's playing now.");
                 // Show once that the slider moves.
-                setTimeout(() => !live && $('xfader').classList.add('nudge'), 1600);
+                setTimeout(() => $('xfader').classList.add('nudge'), 2400);
                 flushOutbox();
             });
 
