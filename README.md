@@ -14,7 +14,7 @@ Listeners hear two versions of each song on a two-deck hi-fi and vote for the on
 - Listeners enter without signing in; the first vote of each browser session asks for a first name, which later votes reuse.
 - **Top nav** switches collections. Each collection can have its own **room** (see Room skins below); switching collections crossfades into that room.
 - A/B order is randomised per listener and song; the vote records the real version (`v1` = file A, `v2` = file B).
-- **Links:** `/vol03` opens a collection and `/vol03/copper-light` opens a song (after the name screen); the address bar always shows the current song. **Share** buttons sit in the song picker (song and collection), on the thank-you card after each vote, and on the collection-complete card. Phones get the native share sheet; elsewhere the link is copied. The Studio has a **Copy link** button for every live song and collection.
+- **Links:** `/vol03` opens a collection and `/vol03/copper-light` opens a song (after the name screen); the address bar always shows the current song. **Share** buttons sit in the song picker (song and collection), on the thank-you card after each vote, and on the collection-complete card. A song goes out with KŮA's invitation (“I made two versions of this song. Which one would you keep?”) and its link, once; the link carries no A/B order, so every recipient gets their own blind assignment. Phones get the native share sheet; elsewhere the invitation and link are copied together. The Studio has a **Copy link** button for every live song and collection.
 
 ## Adding songs (Studio)
 
