@@ -433,7 +433,7 @@
         .hint {
             position: absolute;
             left: 50%;
-            bottom: 124px;
+            bottom: 150px;
             transform: translateX(-50%);
             font-size: 13px;
             white-space: nowrap;
@@ -451,7 +451,7 @@
         .captions {
             position: absolute;
             left: 50%;
-            bottom: 116px;
+            bottom: 142px;
             transform: translateX(-50%);
             width: min(680px, 92%);
             padding: 10px 18px 8px;
@@ -495,7 +495,7 @@
 
         /* While lyrics show, hints move up above them */
         .stage.has-captions .hint {
-            bottom: 196px;
+            bottom: 222px;
         }
 
         /* A/B slider: a fader slot and cap, so it reads as something to drag. It stays put just
@@ -587,12 +587,12 @@
             color: var(--copper-lt);
         }
 
-        /* Which version is on, beside the fader: the knob shows the camera, this shows the music. */
+        /* Which version is on, just above the fader: the knob shows the camera, this shows the music. */
         .xfader-now {
             position: absolute;
-            left: calc(100% + 8px);
-            top: 50%;
-            transform: translateY(-50%);
+            left: 50%;
+            bottom: calc(100% + 6px);
+            transform: translateX(-50%);
             padding: 5px 9px 4px;
             border-radius: 12px;
             font-size: 11px;
@@ -1266,18 +1266,17 @@
             }
 
             .xfader-now {
-                left: calc(100% + 6px);
                 padding: 4px 7px 3px;
                 font-size: 10px;
             }
 
             .hint {
-                bottom: 120px;
+                bottom: 146px;
                 font-size: 12px;
             }
 
             .captions {
-                bottom: 114px;
+                bottom: 140px;
                 padding: 8px 10px 6px;
             }
 
@@ -1295,7 +1294,7 @@
             }
 
             .stage.has-captions .hint {
-                bottom: 182px;
+                bottom: 208px;
             }
         }
 
