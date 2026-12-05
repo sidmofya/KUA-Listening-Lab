@@ -8,7 +8,7 @@ Drafts are for judging each room's mood in the actual listening room. Final
 renders (made from the same prompts) replace them under the same filenames.
 
 Usage (from the repo root):
-    python scripts/draft_skins.py                    # all five
+    python scripts/draft_skins.py                    # every room in the prompts file
     python scripts/draft_skins.py silent-sands       # just one
     python scripts/draft_skins.py --quality medium   # cheaper drafts
 
@@ -137,7 +137,10 @@ def main():
     image, top = padded_room()
     for skin_id in wanted:
         print(f"Drafting {skin_id} …", flush=True)
-        path = draft(skin_id, f"{shared}\n\n{regions[skin_id]}", key, image, top, args.quality)
+        block = regions[skin_id]
+        # Special rooms carry a standalone prompt (their own opening); regions get the shared one.
+        prompt = block if block.startswith("Use the attached image") else f"{shared}\n\n{block}"
+        path = draft(skin_id, prompt, key, image, top, args.quality)
         print(f"  saved {path.relative_to(ROOT)}")
     print("Done. Check each with /?skin=<id>, and /?calibrate&skin=<id> if anything is out of place.")
 

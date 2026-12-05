@@ -53,6 +53,116 @@
       "accent": "#3f8f96",
       "accentLight": "#8fd3d6",
       "drum": { "ripple": "#a8eef0", "glow": "#dffbfb", "art": { "strength": 0.28 } }
+    },
+    {
+      "id": "sketchbook",
+      "name": "Sketchbook",
+      "blurb": "The room drawn in ink: grey paper, black line work, one flat orange.",
+      "image": "/assets/skins/sketchbook.jpg",
+      "audience": "listener",
+      "style": "sketch",
+      "controls": "ink",
+      "ink": "#111111",
+      "paper": "#ffffff",
+      "accent": "#df6c3b",
+      "accentLight": "#f2a07c",
+      "drum": { "ripple": "#111111", "glow": "#111111", "art": { "blend": "multiply", "strength": 0.3 } },
+      "overlays": {
+        "recA": { "x": 469, "r": 89 },
+        "recB": { "x": 1087, "r": 89 },
+        "meterL": { "x": 759, "y": 615, "face": [728, 586, 62, 28] },
+        "meterR": { "x": 840, "y": 615, "face": [810, 586, 61, 28] },
+        "drum": { "x": 796, "y": 257, "r": 206 }
+      }
+    },
+    {
+      "id": "graffiti",
+      "name": "Graffiti",
+      "blurb": "Spray paint on concrete: hot pink, cyan and lime, a dripping pink drum.",
+      "image": "/assets/skins/graffiti.jpg",
+      "audience": "listener",
+      "style": "sketch",
+      "ink": "#111111",
+      "paper": "#f5f5f5",
+      "accent": "#ff3d8b",
+      "accentLight": "#3de0ff",
+      "drum": { "ripple": "#3de0ff", "glow": "#3de0ff", "art": { "blend": "multiply", "strength": 0.3 } },
+      "overlays": {
+        "recA": { "x": 464, "y": 571, "r": 96 },
+        "recB": { "x": 1086, "y": 571, "r": 96 },
+        "meterL": { "x": 758, "y": 613, "len": 24, "face": [727, 584, 62, 28] },
+        "meterR": { "x": 840, "y": 613, "len": 24, "face": [809, 584, 61, 28] },
+        "led": { "x": 672, "y": 575 },
+        "drum": { "x": 789, "y": 252, "r": 212 }
+      }
+    },
+    {
+      "id": "cubist",
+      "name": "Cubist",
+      "blurb": "Fractured planes in ochre, slate blue and cream, a faceted amber drum.",
+      "image": "/assets/skins/cubist.jpg",
+      "audience": "listener",
+      "style": "sketch",
+      "controls": "ink",
+      "ink": "#1a1a1a",
+      "paper": "#efe6d2",
+      "labelInk": "#efe6d2",
+      "accent": "#c0862f",
+      "accentLight": "#e3b56b",
+      "drum": { "ripple": "#efe6d2", "glow": "#1a1a1a", "art": { "blend": "multiply", "strength": 0.3 } },
+      "overlays": {
+        "recA": { "x": 469, "y": 581, "r": 92 },
+        "recB": { "x": 1087, "y": 581, "r": 92 },
+        "meterL": { "x": 753, "y": 618, "len": 26, "face": [729, 586, 49, 31] },
+        "meterR": { "x": 834, "y": 618, "len": 26, "face": [810, 586, 48, 31] },
+        "led": { "x": 670, "y": 572 },
+        "drum": { "x": 796, "y": 252, "r": 209 }
+      }
+    },
+    {
+      "id": "sona",
+      "name": "Sona",
+      "blurb": "Traced in red sand after the Chokwe sona drawings: pale looping lines over a grid of dots.",
+      "image": "/assets/skins/sona.jpg",
+      "audience": "listener",
+      "style": "sketch",
+      "ink": "#f3ead8",
+      "paper": "#5a2e1c",
+      "recordFill": "#7a3d22",
+      "needleInk": "#5a2e1c",
+      "accent": "#d9a05b",
+      "accentLight": "#f0cf9a",
+      "drum": { "ripple": "#f3ead8", "glow": "#f3ead8", "art": { "blend": "multiply", "strength": 0.3 } },
+      "overlays": {
+        "recA": { "x": 466, "y": 568, "r": 93, "squash": 0.1 },
+        "recB": { "x": 1089, "y": 568, "r": 93, "squash": 0.1 },
+        "meterL": { "x": 757, "y": 615, "len": 26, "face": [727, 583, 61, 30] },
+        "meterR": { "x": 840, "y": 615, "len": 26, "face": [809, 583, 61, 30] },
+        "led": { "x": 660, "y": 565 },
+        "drum": { "x": 798, "y": 251, "r": 218 }
+      }
+    },
+    {
+      "id": "hieroglyph",
+      "name": "Hieroglyph",
+      "blurb": "A painted sandstone relief in lapis, gold and malachite, a gilded sun drum.",
+      "image": "/assets/skins/hieroglyph.jpg",
+      "audience": "listener",
+      "style": "sketch",
+      "controls": "ink",
+      "ink": "#3b2414",
+      "paper": "#e8d3a8",
+      "accent": "#1f4e8c",
+      "accentLight": "#d9a441",
+      "drum": { "ripple": "#1f4e8c", "glow": "#1f4e8c", "art": { "blend": "multiply", "strength": 0.3 } },
+      "overlays": {
+        "recA": { "x": 466, "y": 566, "r": 94, "squash": 0.1 },
+        "recB": { "x": 1095, "y": 566, "r": 95, "squash": 0.1 },
+        "meterL": { "x": 758, "y": 621, "len": 32, "face": [722, 580, 73, 40] },
+        "meterR": { "x": 842, "y": 621, "len": 32, "face": [807, 580, 70, 40] },
+        "led": { "x": 668, "y": 566 },
+        "drum": { "x": 790, "y": 245, "r": 220 }
+      }
     }
   ]
 }
