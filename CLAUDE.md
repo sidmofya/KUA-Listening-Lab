@@ -11,7 +11,7 @@ better. Votes tell KŮA what kind of music to make more of (they don't decide wh
 and listener-facing copy shouldn't say so). Sid uploads songs and manages
 collections in the Studio (`/studio`). Each collection can be heard in its own room skin,
 named after a region of KwaZuri. Listeners can also switch to a listener style (Sketchbook,
-Graffiti, Cubist, Sona, Hieroglyph) from the Room menu in the top left; the KwaZuri rooms stay
+Graffiti, Cubist, Sona, Hieroglyph) from the Change room menu in the top left; the KwaZuri rooms stay
 the Studio's choice.
 
 ## What Success Looks Like
@@ -35,7 +35,7 @@ the Studio's choice.
 |------|-------------|
 | `public/index.html` | The listening room: scene, live hardware overlays, drum, decks, voting. `CONFIG` holds the camera views and overlay positions. |
 | `public/studio.html` | The Studio: upload, collections (name, art theme, room), results. |
-| `public/skins.json` | The room skins (KwaZuri regions, plus special rooms such as Sketchbook): image, accent colours, drum colours, `audience: "listener"` for rooms listeners can pick from the Room menu, optional `style: "sketch"` with `ink`/`paper` for hand-drawn overlays, `controls: "ink"` for light floors, optional calibration nudges. Read by the room, the Studio and the Studio API. |
+| `public/skins.json` | The room skins (KwaZuri regions, plus special rooms such as Sketchbook): image, accent colours, drum colours, `audience: "listener"` for rooms listeners can pick from the Change room menu, optional `style: "sketch"` with `ink`/`paper` for hand-drawn overlays, `controls: "ink"` for light floors, optional calibration nudges. Read by the room, the Studio and the Studio API. |
 | `public/assets/scene-wide.jpg` | The default room render. Skins live in `public/assets/skins/<id>.jpg`. |
 | `docs/scene-prompt.md`, `docs/skin-prompts.md` | Prompts for the default room and each skin. |
 | `scripts/draft_skins.py` | Drafts skin renders with OpenAI from `docs/skin-prompts.md`. |
