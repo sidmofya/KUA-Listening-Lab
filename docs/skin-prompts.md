@@ -118,8 +118,11 @@ block that starts with "Use the attached image".
 
 ## sketchbook: Sketchbook
 
-The room drawn by hand. It sets `"style": "sketch"` in `public/skins.json`, so the records, VU needles,
-power LED and drum ripples are drawn live as wobbly ink strokes to match.
+The room drawn as a flat line illustration: black ink outlines, one flat orange, grey line work for the
+supporting pieces, on grey textured paper. It sets `"style": "sketch"` in `public/skins.json`, so the
+records, VU needles, power LED and drum ripples are drawn live as ink strokes and dashed rings to match.
+
+Palette: ink `#111111`, orange `#df6c3b`, line grey `#9a9a9a`, paper grey `#cfd0cb`, white `#ffffff`.
 
 ```
 Use the attached image as the exact composition reference. Keep the camera, lens, framing, horizon and
@@ -127,22 +130,26 @@ every object's position, size and outline identical: the wall disc, both speaker
 with its two blank VU meter windows, both plinths with their turntables, the records in the left plinth
 and the books in the right plinth. Change only the rendering style and colours as described below.
 
-STYLE: A hand-drawn illustration of this room, as if sketched in a designer's notebook: confident dark
-ink outlines with slightly uneven line weight, faint pencil construction lines left visible in places,
-and flat, loose colour washes (gouache or marker) that do not quite fill the outlines. Light hatching
-instead of gradients for shadow. Warm off-white paper texture showing through everywhere. 16:9, perfectly
-symmetrical, front-on, zero tilt. Flat and graphic, not photorealistic, no 3D rendering.
-WALL: Paper-white with a pale wash of PAPER and a few soft hatched shadows behind each speaker.
-DISC: The wall disc becomes a flat circle of PALE ACCENT wash with a single crisp ink outline.
-FLOOR: A ruled ink line where wall meets floor; the floor a slightly darker paper tone with sparse hatching.
-SPEAKERS: Outlined in ink; cabinets in a warm mid-tone wash; grille fabric in ACCENT; woofers as ink
-circles with hatched cones.
-AMPLIFIER: Outlined in ink with a dark wash on the upper unit; meter windows left plain paper-white,
-completely blank, no needles, no markings.
-TURNTABLES: Ink outlines with a dark flat wash; platters bare and empty.
-PALETTE: INK <#TBD>, PAPER <#TBD>, ACCENT <#TBD>, PALE ACCENT <#TBD>, plus one warm mid-tone <#TBD>.
+STYLE: A flat vector-style line illustration, like a hand-inked icon set: clean monoline black outlines
+of even weight with softly rounded corners and ends, flat solid fills, no gradients, no shading, no
+reflections. Only one colour besides black, white and grey: a single flat warm orange (#df6c3b). The
+hero pieces are drawn in black ink with orange; supporting pieces are drawn in thin mid-grey line work
+(#9a9a9a) with white fills. A faint rubber-stamp roughness on the black line edges, as if printed.
+16:9, perfectly symmetrical, front-on, zero tilt.
+WALL: Matte grey paper (#cfd0cb) with a soft natural paper grain and faint creases; no other detail.
+DISC: The wall disc becomes a flat solid orange (#df6c3b) circle with one crisp black outline.
+FLOOR: White, separated from the wall by a single clean black ink line; a row of small evenly spaced
+grey dots runs along that line between the plinths and the speakers.
+SPEAKERS: Black outlines, white cabinets, woofers as solid black circles with a white ring, the lower
+slatted third as evenly spaced vertical black lines.
+AMPLIFIER: Black outlines; the upper unit solid black with two white meter windows and white knobs;
+the lower unit white with black-outlined knobs and slider.
+TURNTABLES: Solid black, flat, with bare black platters; tonearms as single black lines.
+PLINTHS: Thin grey line drawings of open boxes with white fills, like line-art shoe boxes; the records
+and books inside them in the same thin grey line work.
+PALETTE: ink black #111111, orange #df6c3b, line grey #9a9a9a, paper grey #cfd0cb, white #ffffff.
 
-EXCLUDE: people, plants indoors, cables, any text, logos or lettering anywhere, needles in the meters,
-records on the turntables, photorealism, 3D shading, glossy reflections, lens effects, tilted verticals,
-wide-angle distortion, any change to furniture positions.
+EXCLUDE: people, plants indoors, cables, any text, logos, swooshes or lettering anywhere, needles in the
+meters, records on the turntables, photorealism, 3D shading, gradients, glossy reflections, watercolour,
+lens effects, tilted verticals, wide-angle distortion, any change to furniture positions.
 ```

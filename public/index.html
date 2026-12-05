@@ -1873,14 +1873,13 @@
         }
 
         // Sketch rooms ("style": "sketch" in skins.json): the same live parts, drawn as wobbly ink
-        // strokes with flat washes so they sit in a hand-drawn render. Same ids, so the animation
+        // strokes with flat fills and dashed rings, so they sit in a line-illustration render. Same ids, so the animation
         // loop and ?calibrate work unchanged. Colours: the skin's ink, paper and accents.
         function buildSketchHardware() {
             const o = CONFIG.overlays;
             const ink = currentSkin.ink || '#2b2622';
             const paper = currentSkin.paper || '#f4ede0';
             const accent = currentSkin.accent || BUILT_IN_SKIN.accent;
-            const accentLt = currentSkin.accentLight || BUILT_IN_SKIN.accentLight;
             const record = (id, c) => {
                 const L = c.r * 0.38;
                 let grooves = '';
@@ -1899,7 +1898,7 @@
                             <clipPath id="label-${id}"><circle r="${L}"/></clipPath>
                             <g clip-path="url(#label-${id})">
                                 <path d="M0 ${-L} A${L} ${L} 0 0 1 0 ${L} Z" fill="${accent}"/>
-                                <path d="M0 ${L} A${L} ${L} 0 0 1 0 ${-L} Z" fill="${accentLt}"/>
+                                <path d="M0 ${L} A${L} ${L} 0 0 1 0 ${-L} Z" fill="${paper}"/>
                                 ${hatch}
                             </g>
                             <circle r="${L}" fill="none" stroke="${ink}" stroke-width="1.1"/>
@@ -1938,7 +1937,7 @@
                 <g id="led" opacity=".2" filter="url(#pencil)">
                     <circle cx="${o.led.x}" cy="${o.led.y}" r="3.4" fill="${accent}" stroke="${ink}" stroke-width="1"/>
                 </g>
-                <circle id="drumGlow" cx="${o.drum.x}" cy="${o.drum.y}" r="${o.drum.r + 4}" fill="none" stroke="${currentSkin.drum?.glow || ink}" stroke-width="2" stroke-dasharray="38 7 64 11 22 6" opacity="0" filter="url(#pencil)"/>
+                <circle id="drumGlow" cx="${o.drum.x}" cy="${o.drum.y}" r="${o.drum.r + 4}" fill="none" stroke="${currentSkin.drum?.glow || ink}" stroke-width="2.5" stroke-dasharray="9 7" stroke-linecap="round" opacity="0" filter="url(#pencil)"/>
                 <g id="drumRipples" filter="url(#pencil)"></g>
                 <g id="calHandles"></g>`;
             bindHardware();
@@ -2081,13 +2080,12 @@
             ring.setAttribute('stroke', currentSkin.drum?.ripple || BUILT_IN_SKIN.drum.ripple);
             ring.setAttribute('stroke-width', 4);
             if (currentSkin.style === 'sketch') {
-                // An ink ring, broken like a quick pen stroke, at a random start angle.
+                // A dashed ink ring, like a coupon's cut line, at a random start angle.
                 ring.setAttribute('stroke', currentSkin.drum?.ripple || currentSkin.ink || BUILT_IN_SKIN.drum.ripple);
-                ring.setAttribute('stroke-width', 2);
+                ring.setAttribute('stroke-width', 2.5);
                 ring.setAttribute('stroke-linecap', 'round');
-                const c = 2 * Math.PI * size;
-                ring.setAttribute('stroke-dasharray', `${(c * 0.42).toFixed(1)} ${(c * 0.05).toFixed(1)} ${(c * 0.33).toFixed(1)} ${(c * 0.2).toFixed(1)}`);
-                ring.setAttribute('stroke-dashoffset', (Math.random() * c).toFixed(1));
+                ring.setAttribute('stroke-dasharray', '7 6');
+                ring.setAttribute('stroke-dashoffset', (Math.random() * 13).toFixed(1));
             }
             ring.style.transformBox = 'fill-box';
             ring.style.transformOrigin = 'center';
