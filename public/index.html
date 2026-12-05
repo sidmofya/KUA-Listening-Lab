@@ -1824,6 +1824,7 @@
         const hw = {};
 
         function buildHardware() {
+            if (currentSkin.style === 'sketch') return buildSketchHardware();
             const o = CONFIG.overlays;
             const record = (id, c) => {
                 const L = c.r * 0.38;
@@ -1868,6 +1869,82 @@
                 <circle id="drumGlow" cx="${o.drum.x}" cy="${o.drum.y}" r="${o.drum.r}" fill="none" stroke="${currentSkin.drum?.glow || BUILT_IN_SKIN.drum.glow}" stroke-width="10" opacity="0" style="filter: blur(6px)"/>
                 <g id="drumRipples"></g>
                 <g id="calHandles"></g>`;
+            bindHardware();
+        }
+
+        // Sketch rooms ("style": "sketch" in skins.json): the same live parts, drawn as wobbly ink
+        // strokes with flat washes so they sit in a hand-drawn render. Same ids, so the animation
+        // loop and ?calibrate work unchanged. Colours: the skin's ink, paper and accents.
+        function buildSketchHardware() {
+            const o = CONFIG.overlays;
+            const ink = currentSkin.ink || '#2b2622';
+            const paper = currentSkin.paper || '#f4ede0';
+            const accent = currentSkin.accent || BUILT_IN_SKIN.accent;
+            const accentLt = currentSkin.accentLight || BUILT_IN_SKIN.accentLight;
+            const record = (id, c) => {
+                const L = c.r * 0.38;
+                let grooves = '';
+                // A few loose rings at uneven spacing, as a hand would draw them.
+                [0.5, 0.63, 0.71, 0.84, 0.93].forEach((f, i) => {
+                    grooves += `<circle r="${(c.r * f).toFixed(1)}" fill="none" stroke="${paper}" stroke-opacity="${i % 2 ? 0.35 : 0.55}" stroke-width=".9"/>`;
+                });
+                let hatch = '';
+                for (let k = -L; k <= L; k += L / 3) hatch += `<line x1="${(k - L).toFixed(1)}" y1="${L}" x2="${(k + L).toFixed(1)}" y2="${-L}" stroke="${ink}" stroke-opacity=".45" stroke-width=".8"/>`;
+                return `<g filter="url(#pencil)">
+                    <line x1="${c.x - c.r}" y1="${c.y + 1.3}" x2="${c.x + c.r}" y2="${c.y + 1.3}" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>
+                    <g transform="translate(${c.x} ${c.y}) scale(1 ${c.squash})">
+                        <g id="${id}">
+                            <circle r="${c.r}" fill="${ink}" fill-opacity=".92" stroke="${ink}" stroke-width="1.6"/>
+                            ${grooves}
+                            <clipPath id="label-${id}"><circle r="${L}"/></clipPath>
+                            <g clip-path="url(#label-${id})">
+                                <path d="M0 ${-L} A${L} ${L} 0 0 1 0 ${L} Z" fill="${accent}"/>
+                                <path d="M0 ${L} A${L} ${L} 0 0 1 0 ${-L} Z" fill="${accentLt}"/>
+                                ${hatch}
+                            </g>
+                            <circle r="${L}" fill="none" stroke="${ink}" stroke-width="1.1"/>
+                            <circle r="2.2" fill="${paper}" stroke="${ink}" stroke-width=".8"/>
+                        </g>
+                    </g>
+                </g>`;
+            };
+            const needle = (id, m) => {
+                const [fx, fy, fw, fh] = m.face;
+                // A needle can be a perfectly vertical line (zero-width box), so its wobble filter
+                // covers the meter face in scene units instead of the line's own box.
+                return `<filter id="pencil-${id}" filterUnits="userSpaceOnUse" x="${fx}" y="${fy}" width="${fw}" height="${fh}">
+                        <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7" result="n"/>
+                        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+                    </filter>
+                    <clipPath id="clip-${id}"><rect x="${fx + 1}" y="${fy + 1}" width="${fw - 2}" height="${fh - 2}"/></clipPath>
+                    <g clip-path="url(#clip-${id})">
+                        <g id="${id}" filter="url(#pencil-${id})">
+                            <line x1="${m.x}" y1="${m.y}" x2="${m.x}" y2="${m.y - m.len}" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <circle cx="${m.x}" cy="${m.y + 1}" r="3.6" fill="${paper}" stroke="${ink}" stroke-width="1.2"/>
+                    </g>`;
+            };
+            $('hardware').innerHTML = `
+                <defs>
+                    <filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">
+                        <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7" result="n"/>
+                        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+                    </filter>
+                </defs>
+                ${record('recA', o.recA)}
+                ${record('recB', o.recB)}
+                ${needle('needleL', o.meterL)}
+                ${needle('needleR', o.meterR)}
+                <g id="led" opacity=".2" filter="url(#pencil)">
+                    <circle cx="${o.led.x}" cy="${o.led.y}" r="3.4" fill="${accent}" stroke="${ink}" stroke-width="1"/>
+                </g>
+                <circle id="drumGlow" cx="${o.drum.x}" cy="${o.drum.y}" r="${o.drum.r + 4}" fill="none" stroke="${currentSkin.drum?.glow || ink}" stroke-width="2" stroke-dasharray="38 7 64 11 22 6" opacity="0" filter="url(#pencil)"/>
+                <g id="drumRipples" filter="url(#pencil)"></g>
+                <g id="calHandles"></g>`;
+            bindHardware();
+        }
+
+        function bindHardware() {
             hw.recA = $('recA');
             hw.recB = $('recB');
             hw.needleL = $('needleL');
@@ -2003,6 +2080,15 @@
             ring.setAttribute('fill', 'none');
             ring.setAttribute('stroke', currentSkin.drum?.ripple || BUILT_IN_SKIN.drum.ripple);
             ring.setAttribute('stroke-width', 4);
+            if (currentSkin.style === 'sketch') {
+                // An ink ring, broken like a quick pen stroke, at a random start angle.
+                ring.setAttribute('stroke', currentSkin.drum?.ripple || currentSkin.ink || BUILT_IN_SKIN.drum.ripple);
+                ring.setAttribute('stroke-width', 2);
+                ring.setAttribute('stroke-linecap', 'round');
+                const c = 2 * Math.PI * size;
+                ring.setAttribute('stroke-dasharray', `${(c * 0.42).toFixed(1)} ${(c * 0.05).toFixed(1)} ${(c * 0.33).toFixed(1)} ${(c * 0.2).toFixed(1)}`);
+                ring.setAttribute('stroke-dashoffset', (Math.random() * c).toFixed(1));
+            }
             ring.style.transformBox = 'fill-box';
             ring.style.transformOrigin = 'center';
             hw.drumRipples.appendChild(ring);

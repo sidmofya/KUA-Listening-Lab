@@ -109,3 +109,40 @@ SPEAKERS: Same walnut cabinets; the grille fabric is a deep indigo weave.
 ACCENT: Cool silver trim.
 PALETTE: slate, deep teal, indigo, silver, wet stone.
 ```
+
+# Special rooms
+
+Rooms outside the KwaZuri map. Their prompts are **standalone**: paste the block on its own, without the
+shared opening above (which asks for a photoreal render). `scripts/draft_skins.py` does the same for any
+block that starts with "Use the attached image".
+
+## sketchbook: Sketchbook
+
+The room drawn by hand. It sets `"style": "sketch"` in `public/skins.json`, so the records, VU needles,
+power LED and drum ripples are drawn live as wobbly ink strokes to match.
+
+```
+Use the attached image as the exact composition reference. Keep the camera, lens, framing, horizon and
+every object's position, size and outline identical: the wall disc, both speakers, the stacked amplifier
+with its two blank VU meter windows, both plinths with their turntables, the records in the left plinth
+and the books in the right plinth. Change only the rendering style and colours as described below.
+
+STYLE: A hand-drawn illustration of this room, as if sketched in a designer's notebook: confident dark
+ink outlines with slightly uneven line weight, faint pencil construction lines left visible in places,
+and flat, loose colour washes (gouache or marker) that do not quite fill the outlines. Light hatching
+instead of gradients for shadow. Warm off-white paper texture showing through everywhere. 16:9, perfectly
+symmetrical, front-on, zero tilt. Flat and graphic, not photorealistic, no 3D rendering.
+WALL: Paper-white with a pale wash of PAPER and a few soft hatched shadows behind each speaker.
+DISC: The wall disc becomes a flat circle of PALE ACCENT wash with a single crisp ink outline.
+FLOOR: A ruled ink line where wall meets floor; the floor a slightly darker paper tone with sparse hatching.
+SPEAKERS: Outlined in ink; cabinets in a warm mid-tone wash; grille fabric in ACCENT; woofers as ink
+circles with hatched cones.
+AMPLIFIER: Outlined in ink with a dark wash on the upper unit; meter windows left plain paper-white,
+completely blank, no needles, no markings.
+TURNTABLES: Ink outlines with a dark flat wash; platters bare and empty.
+PALETTE: INK <#TBD>, PAPER <#TBD>, ACCENT <#TBD>, PALE ACCENT <#TBD>, plus one warm mid-tone <#TBD>.
+
+EXCLUDE: people, plants indoors, cables, any text, logos or lettering anywhere, needles in the meters,
+records on the turntables, photorealism, 3D shading, glossy reflections, lens effects, tilted verticals,
+wide-angle distortion, any change to furniture positions.
+```
