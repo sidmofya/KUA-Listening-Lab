@@ -153,3 +153,141 @@ EXCLUDE: people, plants indoors, cables, any text, logos, swooshes or lettering 
 meters, records on the turntables, photorealism, 3D shading, gradients, glossy reflections, watercolour,
 lens effects, tilted verticals, wide-angle distortion, any change to furniture positions.
 ```
+
+## Listener styles
+
+Sketchbook and the four rooms below are **listener styles**: anyone listening can switch to them from
+the label on the wall drum (`"audience": "listener"` in `public/skins.json`). The KwaZuri regions stay
+Studio-only. Each prompt below is standalone, like Sketchbook's: attach `public/assets/scene-wide.jpg`
+as the reference image and paste the block alone.
+
+## graffiti: Graffiti
+
+Palette: ink `#111111`, hot pink `#ff3d8b`, electric cyan `#3de0ff`, lime `#b6ff3b`, white `#f5f5f5`.
+
+```
+Use the attached image as the exact composition reference. Keep the camera, lens, framing, horizon and
+every object's position, size and outline identical: the wall disc, both speakers, the stacked amplifier
+with its two blank VU meter windows, both plinths with their turntables, the records in the left plinth
+and the books in the right plinth. Change only the rendering style, materials and colours as described.
+
+STYLE: A street-art illustration of this room: every surface hand-painted with spray cans and paint
+pens. Thick black marker outlines on every object, bold flat fills, white paint-pen highlights, soft
+overspray halos and a few paint drips. Energetic but tidy; the furniture stays clearly readable.
+16:9, perfectly symmetrical, front-on, zero tilt.
+WALL: Raw concrete covered in layered spray paint: abstract bubble shapes, arrows, stars, crowns,
+splatters and fades in hot pink (#ff3d8b), electric cyan (#3de0ff) and lime (#b6ff3b), with black
+outlines. Absolutely no letters, words, tags or signatures: shapes only.
+DISC: The wall disc becomes a perfect sprayed circle in hot pink with a thick black outline, a cyan
+overspray halo and two or three short drips running from its lower edge.
+FLOOR: Dark asphalt grey with faint sprayed stencil dots, a clean black line where it meets the wall.
+SPEAKERS: Black outlines, cabinets painted cyan, woofers solid black with a white paint-pen ring, the
+slatted lower third as bold vertical black stripes.
+AMPLIFIER: Black outlines; the upper unit solid black with two plain white meter windows and white
+knobs; the lower unit white with black knobs and slider, a hot pink trim line between them.
+TURNTABLES: Solid black with white paint-pen edge highlights; platters bare and empty.
+PLINTHS: Painted lime with black outlines; records and books inside drawn in black marker.
+PALETTE: black #111111, hot pink #ff3d8b, electric cyan #3de0ff, lime #b6ff3b, white #f5f5f5, asphalt grey.
+
+EXCLUDE: any letters, words, tags, signatures, numbers or logos anywhere, people, hands, spray cans,
+cables, needles in the meters, records on the turntables, photorealism, tilted verticals, wide-angle
+distortion, any change to furniture positions.
+```
+
+## cubist: Cubist
+
+Palette: ink `#1a1a1a`, ochre `#c0862f`, slate blue `#6f8fb3`, warm grey `#9a9389`, cream `#efe6d2`.
+
+```
+Use the attached image as the exact composition reference. Keep the camera, lens, framing, horizon and
+every object's position, size and outline identical: the wall disc, both speakers, the stacked amplifier
+with its two blank VU meter windows, both plinths with their turntables, the records in the left plinth
+and the books in the right plinth. Change only the rendering style and colours as described below.
+
+STYLE: An early-20th-century Cubist painting of this room: every surface broken into flat, overlapping
+geometric planes, each object shown from two or three facets at once, bold black contour lines,
+visible oil-paint brushwork inside the planes, a muted palette. Every object keeps its exact position,
+size and silhouette; the fragmentation happens inside the outlines and across the wall. 16:9,
+perfectly symmetrical, front-on, zero tilt.
+WALL: Interlocking angular planes of cream (#efe6d2), warm grey (#9a9389) and pale slate blue, with a
+few faceted shadows.
+DISC: The wall disc becomes a circle built from wedge-shaped planes of ochre (#c0862f) and deeper
+amber, with one strong black outline.
+FLOOR: Tan and ochre planes meeting the wall in a firm black line.
+SPEAKERS: Faceted cabinets in slate blue (#6f8fb3) and grey, woofers as black circles split into
+light and dark halves, the lower third as angled black slats.
+AMPLIFIER: Faceted dark grey and black planes, two plain cream meter windows, knobs as split circles.
+TURNTABLES: Black and charcoal planes; platters bare and empty.
+PLINTHS: Cream and grey planes with black edges; records and books as stacked angular planes.
+PALETTE: black #1a1a1a, ochre #c0862f, slate blue #6f8fb3, warm grey #9a9389, cream #efe6d2.
+
+EXCLUDE: any text, letters, signatures, numbers or logos anywhere, people, faces, guitars, bottles,
+newspapers, cables, needles in the meters, records on the turntables, photorealism, tilted verticals,
+wide-angle distortion, any change to furniture positions.
+```
+
+## sona: Sona
+
+After sona (singular lusona), the sand-drawing tradition of the Chokwe people of Angola, Zambia and
+the DR Congo: a single continuous line traced with the fingertip through sand around a grid of dots.
+
+Palette: line white `#f3ead8`, deep earth `#5a2e1c`, red sand `#8a4a2a`, ochre `#d9a05b`, pale ochre `#f0cf9a`.
+
+```
+Use the attached image as the exact composition reference. Keep the camera, lens, framing, horizon and
+every object's position, size and outline identical: the wall disc, both speakers, the stacked amplifier
+with its two blank VU meter windows, both plinths with their turntables, the records in the left plinth
+and the books in the right plinth. Change only the rendering style and colours as described below.
+
+STYLE: The whole room drawn into smooth, fine red-brown sand, in the manner of sona (lusona), the
+Chokwe sand-drawing tradition: every object traced as clean, continuous, flowing pale lines of even
+width pressed into the sand, curving and looping smoothly, with rounded ends. A faint regular grid of
+small dots pressed into the sand shows across the wall. Soft low light rakes across the sand so the
+line grooves catch a little shadow. Flat, graphic, calm. 16:9, perfectly symmetrical, front-on, zero tilt.
+WALL: Smooth deep red-brown sand (#8a4a2a to #5a2e1c) with the faint dot grid; nothing else on it.
+DISC: The wall disc becomes a circular lusona pattern: one unbroken pale line weaving in symmetrical
+loops around a square grid of dots inside a pale circular outline, filled with a light ochre (#d9a05b)
+sand tint.
+FLOOR: Slightly lighter ochre sand, smoothed flat, meeting the wall in one long pale traced line.
+SPEAKERS, AMPLIFIER, TURNTABLES, PLINTHS: Outlines and details all traced in the same pale line
+(#f3ead8), filled with gently darker or lighter sand tones; woofers as concentric traced circles;
+the meter windows as plain pale-sand rectangles, blank; platters bare and empty.
+PALETTE: line white #f3ead8, deep earth #5a2e1c, red sand #8a4a2a, ochre #d9a05b, pale ochre #f0cf9a.
+
+EXCLUDE: any text, letters, numbers or logos anywhere, people, hands, fingers, footprints, animals,
+masks, cables, needles in the meters, records on the turntables, photorealistic objects, tilted
+verticals, wide-angle distortion, any change to furniture positions.
+```
+
+## hieroglyph: Hieroglyph
+
+Palette: carved umber `#3b2414`, sandstone `#e8d3a8`, lapis `#1f4e8c`, gold `#d9a441`, malachite `#2f8a6b`.
+
+```
+Use the attached image as the exact composition reference. Keep the camera, lens, framing, horizon and
+every object's position, size and outline identical: the wall disc, both speakers, the stacked amplifier
+with its two blank VU meter windows, both plinths with their turntables, the records in the left plinth
+and the books in the right plinth. Change only the rendering style, materials and colours as described.
+
+STYLE: The room as a painted ancient Egyptian temple relief: every object carved in shallow sunk relief
+into one flat sandstone wall, shown in strict flat profile and frontal views, crisp carved outlines,
+flat mineral-pigment colour inside each carving, slightly weathered. Even, soft light. 16:9, perfectly
+symmetrical, front-on, zero tilt.
+WALL: Warm sandstone (#e8d3a8) of fitted blocks; along the top edge and the floor line, narrow
+decorative borders of repeating lotus, feather and wave ornament in lapis and malachite. No columns of
+glyphs, no cartouches, no legible inscriptions anywhere.
+DISC: The wall disc becomes a gilded sun disc (#d9a441) in raised relief with a carved umber outline,
+flanked by nothing; a thin lapis ring around it.
+FLOOR: Darker sandstone with a carved border band, meeting the wall in a crisp carved line.
+SPEAKERS: Carved tall cabinets painted lapis (#1f4e8c) with gold edges; woofers as carved concentric
+rings; the lower third as vertical carved reeds.
+AMPLIFIER: Carved umber upper unit with two plain sandstone meter windows and gold knobs; lower unit
+sandstone with carved knobs and slider; a malachite (#2f8a6b) trim band between them.
+TURNTABLES: Carved umber shapes in profile; platters bare and empty.
+PLINTHS: Carved sandstone blocks with lapis borders; records and books inside as carved flat slabs.
+PALETTE: umber #3b2414, sandstone #e8d3a8, lapis #1f4e8c, gold #d9a441, malachite #2f8a6b.
+
+EXCLUDE: hieroglyphic text, cartouches, letters, numbers or logos anywhere, people, gods, animals,
+eyes, pyramids, cables, needles in the meters, records on the turntables, photorealistic objects,
+tilted verticals, wide-angle distortion, any change to furniture positions.
+```
