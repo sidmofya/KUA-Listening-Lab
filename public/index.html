@@ -2511,9 +2511,9 @@
         }
 
         // Lyrics go where the room has empty wall: in the full view, centred in the gap between
-        // the drum and the top of the amp; in A or B, just above that deck's turntable, on the
-        // wall between the speaker beside it and the far edge of the screen. Anchors come from
-        // the calibrated overlays, so they follow each room; always fully on screen.
+        // the drum and the top of the amp; in A or B, just above that deck's turntable, justified
+        // against the speaker beside it (left-justified in A, right-justified in B). Anchors come
+        // from the calibrated overlays, so they follow each room; always fully on screen.
         // The speakers stand about 1.7 record-radii outside each deck's record (every render
         // keeps the furniture layout), so that is where the lyrics stop.
         const SPEAKER_GAP = 1.7;
@@ -2528,10 +2528,11 @@
                 else hi = Math.min(hi, edge - 8);
             }
             box.style.width = deck ? `${Math.min(680, hi - lo)}px` : '';
+            box.style.textAlign = deck ? (view === 'A' ? 'left' : 'right') : '';
             const half = box.offsetWidth / 2, h = box.offsetHeight;
             let x, y; // the box's centre, in screen pixels
             if (deck) {
-                x = cam.tx + deck.x * cam.S;
+                x = view === 'A' ? lo + half : hi - half; // flush against the speaker's edge
                 y = cam.ty + (deck.y - deck.r * 0.6) * cam.S - h / 2; // bottom edge just above the tonearm
             } else {
                 const drumBottom = o.drum.y + o.drum.r, ampTop = o.meterL.face[1] - 28;
