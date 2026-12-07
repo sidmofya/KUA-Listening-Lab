@@ -1473,7 +1473,9 @@
                 meterR: { x: 839, y: 611, len: 25, face: [808, 581, 62, 28] },
                 led: { x: 683, y: 577 },
                 // The oxblood disc on the wall doubles as a hand drum
-                drum: { x: 789, y: 261, r: 213 }
+                drum: { x: 789, y: 261, r: 213 },
+                // Inner edges of the two speaker cabinets (scene x); the A/B lyrics justify against them
+                speakers: { l: 300, r: 1300 }
             }
         };
 
@@ -2514,16 +2516,12 @@
         // the drum and the top of the amp; in A or B, just above that deck's turntable, justified
         // against the speaker beside it (left-justified in A, right-justified in B). Anchors come
         // from the calibrated overlays, so they follow each room; always fully on screen.
-        // The speakers stand about 1.7 record-radii outside each deck's record (every render
-        // keeps the furniture layout), so that is where the lyrics stop.
-        const SPEAKER_GAP = 1.7;
-
         function placeCaptions(animate, W = $('stage').clientWidth, H = $('stage').clientHeight) {
             const box = $('captions'), o = CONFIG.overlays;
             let lo = 8, hi = W - 8; // the wall the lyrics may use, in screen pixels
             const deck = view === 'A' || view === 'B' ? o[`rec${view}`] : null;
             if (deck) {
-                const edge = cam.tx + (deck.x + (view === 'A' ? -1 : 1) * deck.r * SPEAKER_GAP) * cam.S;
+                const edge = cam.tx + (view === 'A' ? o.speakers.l : o.speakers.r) * cam.S;
                 if (view === 'A') lo = Math.max(lo, edge + 8);
                 else hi = Math.min(hi, edge - 8);
             }
