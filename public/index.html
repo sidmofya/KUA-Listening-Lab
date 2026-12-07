@@ -447,19 +447,20 @@
         }
 
         /* Lyrics: the line being sung and, fainter, the next one – only while music plays.
-           Sits just above the A/B fader, under the record players in every view. */
+           They sit in the room's empty wall (placeCaptions): between the drum and the amp in the
+           full view, above the turntable in A or B, gliding with the camera. */
         .captions {
             position: absolute;
             left: 50%;
-            bottom: 142px;
-            transform: translateX(-50%);
+            top: 50%;
+            transform: translate(-50%, -50%);
             width: min(680px, 92%);
             padding: 10px 18px 8px;
             text-align: center;
             pointer-events: none;
             z-index: 5;
             opacity: 0;
-            transition: opacity 0.35s ease;
+            transition: opacity 0.35s ease, left 1.1s cubic-bezier(0.65, 0, 0.25, 1), top 1.1s cubic-bezier(0.65, 0, 0.25, 1);
             background: radial-gradient(ellipse at center, rgba(10, 8, 6, 0.45), rgba(10, 8, 6, 0) 70%);
         }
 
@@ -494,10 +495,6 @@
         }
 
         /* While lyrics show, hints move up above them */
-        .stage.has-captions .hint {
-            bottom: 222px;
-        }
-
         /* A/B slider: a fader slot and cap, so it reads as something to drag. It stays put just
            above the Play button while the camera travels, so it never slides out from under a finger. */
         .xfader {
@@ -1276,7 +1273,6 @@
             }
 
             .captions {
-                bottom: 140px;
                 padding: 8px 10px 6px;
             }
 
@@ -1292,10 +1288,6 @@
             .cap-next {
                 font-size: 12px;
             }
-
-            .stage.has-captions .hint {
-                bottom: 208px;
-            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1308,7 +1300,7 @@
             }
 
             .captions, .captions p {
-                transition: none;
+                transition: opacity 0.01s;
             }
 
             .scene {
@@ -2200,6 +2192,7 @@
         }
 
         function bindHardware() {
+            placeCaptions(false); // a room's calibrated drum and decks move the lyrics' anchors
             hw.recA = $('recA');
             hw.recB = $('recB');
             hw.needleL = $('needleL');
@@ -2514,6 +2507,29 @@
             scene.style.transition = animate ? '' : 'none';
             scene.style.transform = `translate(${tx}px, ${ty}px) scale(${S})`;
             cam = { tx, ty, S };
+            placeCaptions(animate, W, H);
+        }
+
+        // Lyrics go where the room has empty wall: in the full view, centred in the gap between
+        // the drum and the top of the amp; in A or B, just above that deck's turntable. Anchors
+        // come from the calibrated overlays, so they follow each room; always fully on screen.
+        function placeCaptions(animate, W = $('stage').clientWidth, H = $('stage').clientHeight) {
+            const box = $('captions'), o = CONFIG.overlays;
+            const half = box.offsetWidth / 2, h = box.offsetHeight;
+            let x, y; // the box's centre, in screen pixels
+            if (view === 'A' || view === 'B') {
+                const r = o[`rec${view}`];
+                x = cam.tx + r.x * cam.S;
+                y = cam.ty + (r.y - r.r * 0.6) * cam.S - h / 2; // bottom edge just above the tonearm
+            } else {
+                const drumBottom = o.drum.y + o.drum.r, ampTop = o.meterL.face[1] - 28;
+                x = cam.tx + o.drum.x * cam.S;
+                y = cam.ty + ((drumBottom + ampTop) / 2) * cam.S;
+            }
+            // No animate flag (a new lyric line): keep whatever glide is under way.
+            if (animate !== undefined) box.style.transition = animate ? '' : 'opacity 0.35s ease';
+            box.style.left = `${clamp(x, half + 8, W - half - 8)}px`;
+            box.style.top = `${clamp(y, h / 2 + 8, H - h / 2 - 8)}px`;
         }
 
         // ---------------------------------------------------------------
@@ -3573,11 +3589,8 @@
             captionCache.get(url).then((lines) => {
                 if (token !== loadToken) return;
                 d.captions = lines;
-                applyCamera(false); // the slider keeps clear of the lyrics band
             });
         }
-
-        const songHasCaptions = () => !!(decks.A.captions?.length || decks.B.captions?.length);
 
         function updateCaptions() {
             const d = live ? decks[live] : null, lines = d?.captions;
@@ -3600,12 +3613,12 @@
             capKey = key;
             const box = $('captions');
             box.classList.toggle('on', !!key);
-            $('stage').classList.toggle('has-captions', !!key);
             if (!key) return;
             const set = () => {
                 $('capNow').textContent = now >= 0 ? lines[now].text : '';
                 $('capNext').textContent = next >= 0 ? lines[next].text : '';
                 box.classList.remove('swap');
+                placeCaptions(); // a wrapped line changes the box's height
             };
             clearTimeout(capTimer);
             if (!wasOn || matchMedia('(prefers-reduced-motion: reduce)').matches) return set();
