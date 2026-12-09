@@ -929,7 +929,7 @@
             const own = skins.filter((s) => s.audience !== 'listener'), open = skins.filter((s) => s.audience === 'listener');
             if (!open.length) return own.map(opt).join('');
             return `<optgroup label="KwaZuri regions">${own.map(opt).join('')}</optgroup>`
-                + `<optgroup label="Listener styles (also on the drum)">${open.map(opt).join('')}</optgroup>`;
+                + `<optgroup label="Listener styles (Change room menu)">${open.map(opt).join('')}</optgroup>`;
         }
         // Thumbnails come small from Netlify's image service (~12 KB instead of the full render).
         const roomThumb = (s) => `/.netlify/images?url=${encodeURIComponent(s.image)}&w=480`;
