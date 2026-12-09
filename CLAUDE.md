@@ -11,7 +11,7 @@ better. Votes tell KŮA what kind of music to make more of (they don't decide wh
 and listener-facing copy shouldn't say so). Sid uploads songs and manages
 collections in the Studio (`/studio`). Each collection can be heard in its own room skin,
 named after a region of KwaZuri. Listeners can also switch to a listener style (Sketchbook,
-Graffiti, Cubist, Sona, Hieroglyph) from the Change room menu in the top left; the KwaZuri rooms stay
+Graffiti, Cubist, Sona, Hieroglyph, White Room, Signal Room, Soft Room) from the Change room menu in the top left; the KwaZuri rooms stay
 the Studio's choice.
 
 ## What Success Looks Like

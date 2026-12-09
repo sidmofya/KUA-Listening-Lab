@@ -163,6 +163,61 @@
         "led": { "x": 668, "y": 566 },
         "drum": { "x": 790, "y": 245, "r": 220 }
       }
+    },
+    {
+      "id": "white-room",
+      "name": "White Room",
+      "blurb": "Everything in one matte white, like a plaster cast of the room, lit warm from behind.",
+      "image": "/assets/skins/white-room.jpg",
+      "audience": "listener",
+      "controls": "ink",
+      "labelInk": "#8a7a68",
+      "accent": "#a88b6a",
+      "accentLight": "#d9c3a5",
+      "drum": { "ripple": "#b8a48c", "glow": "#fff3e0", "art": { "blend": "multiply", "strength": 0.4 } },
+      "overlays": {
+        "recA": { "x": 470, "y": 571, "r": 88 },
+        "recB": { "x": 1087, "y": 571, "r": 92 },
+        "meterL": { "x": 750, "y": 612, "len": 25, "face": [718, 581, 63, 29] },
+        "meterR": { "x": 829, "y": 612, "len": 25, "face": [798, 581, 62, 29] },
+        "led": { "x": 694, "y": 580 },
+        "drum": { "x": 797, "y": 250, "r": 207 }
+      }
+    },
+    {
+      "id": "signal-room",
+      "name": "Signal Room",
+      "blurb": "The hi-fi as a glowing blue X-ray in the dark, a disc of light rings on the wall.",
+      "image": "/assets/skins/signal-room.jpg",
+      "audience": "listener",
+      "accent": "#2fa8d8",
+      "accentLight": "#7fe0ff",
+      "drum": { "ripple": "#7fe0ff", "glow": "#bff3ff", "art": { "blend": "screen", "strength": 0.35 } },
+      "overlays": {
+        "recA": { "x": 471, "y": 570, "r": 88 },
+        "recB": { "x": 1087, "y": 570, "r": 92 },
+        "meterL": { "x": 751, "y": 612, "len": 25, "face": [720, 581, 62, 30] },
+        "meterR": { "x": 829, "y": 612, "len": 25, "face": [798, 581, 63, 30] },
+        "drum": { "x": 796, "y": 250, "r": 208 }
+      }
+    },
+    {
+      "id": "soft-room",
+      "name": "Soft Room",
+      "blurb": "Stitched felt and wool: a mauve wall, olive speakers, a terracotta rug of a drum.",
+      "image": "/assets/skins/soft-room.jpg",
+      "audience": "listener",
+      "controls": "ink",
+      "accent": "#c0583e",
+      "accentLight": "#e6a08a",
+      "drum": { "ripple": "#f3d9c4", "glow": "#ffd9b0", "art": { "strength": 0.4 } },
+      "overlays": {
+        "recA": { "x": 469, "y": 572, "r": 88 },
+        "recB": { "x": 1088, "y": 572, "r": 90 },
+        "meterL": { "x": 760, "y": 616, "len": 27, "face": [730, 583, 60, 31] },
+        "meterR": { "x": 840, "y": 616, "len": 27, "face": [810, 583, 60, 31] },
+        "drum": { "x": 795, "y": 256, "r": 205 }
+      }
     }
   ]
 }

@@ -156,8 +156,8 @@ lens effects, tilted verticals, wide-angle distortion, any change to furniture p
 
 ## Listener styles
 
-Sketchbook and the four rooms below are **listener styles**: anyone listening can switch to them from
-the Room menu in the top left (`"audience": "listener"` in `public/skins.json`). The KwaZuri regions stay
+Sketchbook and the rooms below are **listener styles**: anyone listening can switch to them from
+the Change room menu in the top left (`"audience": "listener"` in `public/skins.json`). The KwaZuri regions stay
 Studio-only. Each prompt below is standalone, like Sketchbook's: attach `public/assets/scene-wide.jpg`
 as the reference image and paste the block alone.
 
@@ -291,3 +291,15 @@ EXCLUDE: hieroglyphic text, cartouches, letters, numbers or logos anywhere, peop
 eyes, pyramids, cables, needles in the meters, records on the turntables, photorealistic objects,
 tilted verticals, wide-angle distortion, any change to furniture positions.
 ```
+
+## Rendered by Sid: White Room, Signal Room, Soft Room
+
+These three came as finished renders (1672×941, upscaled to 3200×1800), so there is no prompt.
+They keep the standard layout (empty platters, blank meter faces) and use the realistic overlays.
+
+- **white-room: White Room** – the whole room as one matte white plaster cast, warm backlight
+  behind the disc and speakers. Light floor, so `"controls": "ink"`.
+- **signal-room: Signal Room** – the hi-fi as translucent blue X-ray glass on a near-black grid,
+  the disc a glowing set of rings. Dark floor, glass controls.
+- **soft-room: Soft Room** – stitched felt and wool: mauve wall, terracotta rug drum, olive
+  speakers, leather amp. Pale floor, so `"controls": "ink"`.
