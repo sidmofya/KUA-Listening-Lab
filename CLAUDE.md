@@ -10,7 +10,8 @@ listeners hear both on a two-deck hi-fi in an AI-rendered room and vote for the 
 better. Votes tell KŮA what kind of music to make more of (they don't decide what gets released,
 and listener-facing copy shouldn't say so). Sid uploads songs and manages
 collections in the Studio (`/studio`). Each collection can be heard in its own room skin,
-named after a region of KwaZuri. Listeners can also switch to a listener style (Sketchbook,
+named after a region of KwaZuri. The main page opens on an album menu (one sleeve per collection); shared links skip it.
+Listeners choose Compare & vote (default) or Just listen (one version per song, straight through, no voting). Listeners can also switch to a listener style (Sketchbook,
 Graffiti, Cubist, Sona, Hieroglyph, White Room, Signal Room, Soft Room) from the Change room menu in the top left; the KwaZuri rooms stay
 the Studio's choice.
 
@@ -18,13 +19,14 @@ the Studio's choice.
 
 - Listeners finish whole collections and vote on every song (votes show what kind of music to make more of).
 - Shared song and collection links bring new listeners in.
+- Plays (30 seconds of a version, counted in the Studio's Results) show which songs people come back to.
 - (Sid to refine: the outcomes a great month would show.)
 
 ## Tech Stack
 
 - Static HTML, no framework or build step: `public/index.html` (listening room) and
   `public/studio.html` (Studio). All CSS and JS are inline in those files.
-- Netlify Functions (`netlify/functions/`) and Netlify Blobs for audio, covers, catalog and votes.
+- Netlify Functions (`netlify/functions/`) and Netlify Blobs for audio, covers, catalog, votes and plays.
 - AI covers: OpenAI `gpt-image-2` (or Gemini) via `netlify/lib/cover.mjs`.
 - Hosting: Netlify, linked to this GitHub repo. Merging to `main` deploys to the live site; pull requests get
   deploy previews. (Before 2026-11-27 the site wasn't linked and was deployed by hand.)
@@ -40,7 +42,8 @@ the Studio's choice.
 | `docs/scene-prompt.md`, `docs/skin-prompts.md` | Prompts for the default room and each skin. |
 | `scripts/draft_skins.py` | Drafts skin renders with OpenAI from `docs/skin-prompts.md`. |
 | `netlify/lib/common.mjs` | Catalog storage and the public catalog shape. |
-| `netlify/functions/admin.mjs` | Studio API (sign-in, collections, songs, order). |
+| `netlify/functions/admin.mjs` | Studio API (sign-in, collections, songs, order, votes, play tallies). |
+| `netlify/functions/vote.mjs`, `play.mjs` | Listener votes, and play records (one blob per play in the `plays` store). |
 
 ## Common Tasks
 

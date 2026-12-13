@@ -545,8 +545,13 @@
             margin-left: auto;
         }
 
-        .tally details {
+        .tally details, .tally .plays {
             grid-column: 1 / -1;
+        }
+
+        .tally .plays {
+            margin-top: -4px;
+            font-size: 12px;
         }
 
         .notes {
@@ -858,6 +863,7 @@
                     <h2>Results</h2>
                     <div class="row">
                         <button class="btn ghost small" type="button" id="refreshVotes">Refresh</button>
+                        <button class="btn ghost small" type="button" id="downloadPlaysCsv">Download plays CSV</button>
                         <button class="btn small" type="button" id="downloadCsv">Download CSV</button>
                     </div>
                 </div>
@@ -1677,10 +1683,21 @@
         // ---------------------------------------------------------------
 
         let votes = [];
+        let plays = { plays: {}, total: 0 };
 
         async function loadVotes() {
-            votes = (await api('/api/admin/votes')).votes;
+            const [v, p] = await Promise.all([api('/api/admin/votes'), api('/api/admin/plays').catch(() => null)]);
+            votes = v.votes;
+            if (p) plays = p;
             renderResults();
+        }
+
+        // "Plays: A 42 · B 37 · 19 listeners · 12 via Just listen". A and B are the _A and _B files.
+        function playLine(songId) {
+            const p = plays.plays[songId];
+            if (!p) return 'Plays: none yet';
+            const listen = p.v1.listen + p.v2.listen;
+            return `Plays: A ${p.v1.plays} · B ${p.v2.plays} · ${p.listeners} listener${p.listeners === 1 ? '' : 's'}${listen ? ` · ${listen} via Just listen` : ''}`;
         }
 
         function renderResults() {
@@ -1702,6 +1719,7 @@
                             ? `${a ? `<span class="a" style="width:${pa}%">A ${a} · ${pa}%</span>` : ''}${b ? `<span class="b" style="width:${100 - pa}%">B ${b} · ${100 - pa}%</span>` : ''}`
                             : '<span class="mono">no votes yet</span>'}</div>
                         <div class="mono">${list.length} vote${list.length === 1 ? '' : 's'}</div>
+                        <div class="mono plays">${playLine(s.id)}</div>
                         ${notes.length ? `<details><summary>${notes.length} note${notes.length === 1 ? '' : 's'}</summary><ul class="notes">${notes.map((v) =>
                             `<li><span class="chip ${v.choseVersion === 'v1' ? 'copper' : ''}">${v.choseVersion === 'v1' ? 'A' : 'B'}</span> ${esc(v.note)} <span class="mono">– ${esc(v.listenerName || 'anonymous')}</span></li>`
                         ).join('')}</ul></details>` : ''}
@@ -1710,9 +1728,32 @@
                 return rows.length ? `<div class="group"><h2>${esc(c.name)}</h2>${rows.join('')}</div>` : '';
             }).join('');
             $('resultsBody').innerHTML = sections
-                ? `<p class="mono">${votes.length} vote${votes.length === 1 ? '' : 's'} in total · A and B are your _A and _B files, whichever deck listeners heard them on.</p>${sections}`
+                ? `<p class="mono">${votes.length} vote${votes.length === 1 ? '' : 's'} and ${plays.total} play${plays.total === 1 ? '' : 's'} in total · A and B are your _A and _B files, whichever deck listeners heard them on. A play is 30 seconds of one version.</p>${sections}`
                 : '<p class="mono">Results appear here once songs are live.</p>';
             $('downloadCsv').disabled = !votes.length;
+            $('downloadPlaysCsv').disabled = !plays.total;
+        }
+
+        function saveCsv(name, header, rows) {
+            const cell = (x) => `"${String(x ?? '').replace(/"/g, '""')}"`;
+            const csv = [header, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+            a.download = `${name}-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        function downloadPlaysCsv() {
+            const rows = [];
+            for (const c of catalog.collections) {
+                for (const id of c.order) {
+                    const s = c.songs[id], p = plays.plays[id];
+                    if (!s || !p) continue;
+                    for (const v of ['v1', 'v2']) rows.push([c.name, s.title, v === 'v1' ? 'A' : 'B', p[v].plays, p[v].listeners, p[v].listen]);
+                }
+            }
+            saveCsv('abnocd-plays', ['collection', 'song', 'version', 'plays', 'listeners', 'playsViaJustListen'], rows);
         }
 
         function downloadCsv() {
@@ -1733,6 +1774,7 @@
 
         $('refreshVotes').addEventListener('click', () => loadVotes().catch((err) => toast(err.message)));
         $('downloadCsv').addEventListener('click', downloadCsv);
+        $('downloadPlaysCsv').addEventListener('click', downloadPlaysCsv);
 
         async function refresh() {
             catalog = await api('/api/admin/catalog');
