@@ -91,43 +91,9 @@
             font-size: 9px;
         }
 
-        .collections {
-            display: flex;
-            gap: 18px;
-            min-width: 0;
-            margin-left: auto;
-            overflow-x: auto;
-            scrollbar-width: none;
-        }
-
-        .collections::-webkit-scrollbar {
-            display: none;
-        }
-
-        .collections button {
-            font-family: var(--cond);
-            font-weight: 700;
-            font-size: 15px;
-            text-transform: uppercase;
-            white-space: nowrap;
-            color: #000;
-        }
-
-        .collections button[aria-current="true"] {
-            font-style: italic;
-        }
-
-        .collections sup {
-            font-family: var(--mono);
-            font-style: normal;
-            font-size: 9px;
-            font-weight: 500;
-            margin-left: 2px;
-            color: #777;
-        }
-
         .nav-albums {
             flex: none;
+            margin-left: auto;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -1512,7 +1478,6 @@
 <body>
     <nav class="nav">
         <div class="wordmark">AB/noCD<sup>®</sup></div>
-        <div class="collections" id="collections" role="tablist" aria-label="Collections"></div>
         <button class="nav-albums" id="navAlbums" type="button" aria-haspopup="dialog" hidden>
             <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M1 1h4v4H1zM7 1h4v4H7zM1 7h4v4H1zM7 7h4v4H7z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Collections
         </button>
@@ -3709,9 +3674,6 @@
         function updateUI() {
             const voting = !listening();
             document.body.classList.toggle('listen-mode', !voting);
-            $('collections').innerHTML = COLLECTIONS.map((c, i) =>
-                `<button role="tab" data-c="${i}" aria-current="${c === collection}" aria-selected="${c === collection}">${esc(c.name)}${voting ? `<sup>${votedCount(c)}/${c.songs.length}</sup>` : ''}</button>`
-            ).join('');
             if (collection) syncSkin(collection);
             if (!song) return;
             syncDrumArt();
@@ -4206,17 +4168,6 @@
             $('barPlay').addEventListener('click', togglePlay);
             $('barSelect').addEventListener('click', openVote);
 
-            $('collections').addEventListener('click', (e) => {
-                const b = e.target.closest('[data-c]');
-                if (b && song && COLLECTIONS[b.dataset.c] !== collection) selectCollection(Number(b.dataset.c));
-            });
-            // Warm the next room before it's chosen, so switching collections feels instant.
-            const warm = (e) => {
-                const b = e.target.closest?.('[data-c]');
-                if (b) prefetchSkin(COLLECTIONS[b.dataset.c]);
-            };
-            $('collections').addEventListener('pointerover', warm);
-            $('collections').addEventListener('focusin', warm);
             // Skip warming every room for listeners on Data Saver or a 2G connection.
             if (!LEAN) (window.requestIdleCallback || ((f) => setTimeout(f, 4000)))(() => COLLECTIONS.forEach(prefetchSkin), { timeout: 8000 });
 
