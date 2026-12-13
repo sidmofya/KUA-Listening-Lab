@@ -94,6 +94,8 @@
         .collections {
             display: flex;
             gap: 18px;
+            min-width: 0;
+            margin-left: auto;
             overflow-x: auto;
             scrollbar-width: none;
         }
@@ -122,6 +124,26 @@
             font-weight: 500;
             margin-left: 2px;
             color: #777;
+        }
+
+        .nav-albums {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 9px 3px;
+            border: 1px solid #000;
+            font-family: var(--cond);
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            color: #000;
+        }
+
+        .nav-albums:hover {
+            background: #000;
+            color: #fff;
         }
 
         /* ---------- Stage & scene ---------- */
@@ -935,6 +957,180 @@
             visibility: visible;
         }
 
+        /* ---------- Album menu & listening mode ---------- */
+
+        .card.albums-card {
+            width: min(760px, 100%);
+        }
+
+        .card.albums-card:focus {
+            outline: none;
+        }
+
+        .albums-card h1 {
+            font-size: 44px;
+            margin-top: 8px;
+        }
+
+        .mode-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            margin-top: 18px;
+            border: 1px solid var(--line);
+        }
+
+        .mode-switch button {
+            padding: 10px 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.78);
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .mode-switch button[aria-checked="true"] {
+            background: #fff;
+            color: #000;
+        }
+
+        .mode-switch button[aria-checked="false"]:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .card .mode-note {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        .sleeves {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 22px 18px;
+            margin-top: 22px;
+        }
+
+        .sleeve {
+            display: block;
+            text-align: left;
+        }
+
+        .sleeve-art {
+            position: relative;
+            display: block;
+            width: 82%;
+            aspect-ratio: 1;
+        }
+
+        .sleeve-art .disc {
+            position: absolute;
+            inset: 3%;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle, var(--label, #b87333) 0 15%, #111 15.5% 17%, transparent 17.5%),
+                repeating-radial-gradient(circle, #141414 0 1.6%, #2b2b2b 1.6% 2.4%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+            transform: translateX(18%) rotate(0deg);
+            transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+        }
+
+        .sleeve:hover .disc, .sleeve:focus-visible .disc {
+            transform: translateX(26%) rotate(40deg);
+        }
+
+        .sleeve-art .mosaic {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .sleeve-art .mosaic.one {
+            grid-template-columns: 1fr;
+            grid-template-rows: 1fr;
+        }
+
+        .sleeve-art .mosaic i {
+            background-size: cover;
+            background-position: center;
+        }
+
+        .sleeve-name {
+            display: block;
+            margin-top: 10px;
+            font-family: var(--cond);
+            font-weight: 700;
+            font-size: 18px;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+        .sleeve-sub {
+            display: block;
+            margin-top: 3px;
+            font-family: var(--mono);
+            font-size: 10.5px;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .sleeve:hover .sleeve-name, .sleeve:focus-visible .sleeve-name {
+            color: var(--copper-lt);
+        }
+
+        .picker-mode {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--line-soft);
+        }
+
+        .picker-mode .mode-switch {
+            margin-top: 0;
+        }
+
+        .picker-list .mode-switch button {
+            display: block;
+            width: auto;
+            padding: 8px 6px;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .picker-list .mode-switch button[aria-checked="true"]:hover {
+            background: #fff;
+        }
+
+        body.listen-mode #barSelect {
+            display: none;
+        }
+
+        @media (max-width: 760px) {
+            .albums-card h1 {
+                font-size: 34px;
+            }
+
+            .sleeves {
+                grid-template-columns: 1fr 1fr;
+                gap: 18px 14px;
+            }
+
+            .sleeve-name {
+                font-size: 15px;
+            }
+
+            .sleeve-sub {
+                font-size: 9.5px;
+            }
+        }
+
         /* ---------- Overlays ---------- */
 
         .overlay {
@@ -1317,6 +1513,9 @@
     <nav class="nav">
         <div class="wordmark">AB/noCD<sup>®</sup></div>
         <div class="collections" id="collections" role="tablist" aria-label="Collections"></div>
+        <button class="nav-albums" id="navAlbums" type="button" aria-haspopup="dialog" hidden>
+            <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M1 1h4v4H1zM7 1h4v4H7zM1 7h4v4H1zM7 7h4v4H7z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Collections
+        </button>
     </nav>
 
     <main class="stage" id="stage">
@@ -1402,6 +1601,18 @@
                 <p>Every song here comes in two versions. Switch between A and B as often as you like – each one picks up where you left it. When you know which you like better, hit <b>Vote A or B</b>. Your vote helps us know what kind of music to make more of.</p>
                 <button class="cta" type="submit" id="enterPlay">Enter the room</button>
             </form>
+        </div>
+
+        <!-- Album menu: pick a collection, and how to listen -->
+        <div class="overlay" id="albums" role="dialog" aria-modal="true" aria-labelledby="albumsTitle">
+            <div class="card albums-card" tabindex="-1">
+                <div class="kicker">KŮA Listening Lab</div>
+                <h1 id="albumsTitle">Choose a collection</h1>
+                <div class="mode-switch" role="radiogroup" aria-label="How to listen" data-mode-switch></div>
+                <p class="mode-note" id="modeNote"></p>
+                <div class="sleeves" id="sleeves"></div>
+                <button class="cta ghost" type="button" id="albumsClose" hidden>Back to the room</button>
+            </div>
         </div>
 
         <!-- Vote -->
@@ -1673,7 +1884,7 @@
         const STORE_KEY = 'abnocd:v1';
 
         function loadStore() {
-            const empty = { name: '', flips: {}, pos: {}, heard: {}, switches: {}, votes: {}, outbox: [] };
+            const empty = { name: '', flips: {}, pos: {}, heard: {}, switches: {}, votes: {}, outbox: [], playOutbox: [], mode: 'vote' };
             try {
                 const raw = localStorage.getItem(STORE_KEY);
                 return raw ? Object.assign(empty, JSON.parse(raw)) : empty;
@@ -2921,6 +3132,7 @@
             if (!song || loading || !decks[key].el) return;
             audioCtx();
             closeMenus();
+            if (!auto) listenKey = key;
             const d = decks[key];
             const showDeck = () => {
                 if (keepView || view === key) return;
@@ -2984,6 +3196,18 @@
             if (!song || d.key !== live) return updateUI();
             endedVersions.add(d.key);
             const keepView = view === 'wide';
+            if (listening()) {
+                // Just listen: straight on to the next song, on the same deck.
+                if (songIdx + 1 < collection.songs.length) {
+                    toast(`Up next: ${collection.songs[songIdx + 1].title}`);
+                    selectSong(songIdx + 1, { autoplay: d.key, keepView });
+                } else {
+                    updateUI();
+                    toast(`That's the end of ${collection.name}`);
+                    openAlbums();
+                }
+                return;
+            }
             const other = d.key === 'A' ? 'B' : 'A';
             if (!endedVersions.has(other)) {
                 const o = decks[other].el;
@@ -3044,6 +3268,7 @@
             Object.values(decks).forEach(disposeDeck);
             songIdx = clamp(idx, 0, collection.songs.length - 1);
             song = collection.songs[songIdx];
+            playedNow = {};
             updateAddress();
             live = null;
             if (!(autoplay && view === autoKey)) view = 'wide';
@@ -3075,12 +3300,13 @@
             if (!song) return;
             if (idx === songIdx) return closeMenus();
             const playing = !!live && isPlaying(decks[live]);
-            selectSong(idx, { autoplay: playing && (view === 'B' ? 'B' : 'A'), keepView: view === 'wide' });
+            const key = listening() ? listenKey : view === 'B' ? 'B' : 'A';
+            selectSong(idx, { autoplay: playing && key, keepView: view === 'wide' });
         }
 
         function selectCollection(ci, options) {
             collection = COLLECTIONS[ci];
-            const next = collection.songs.findIndex((s) => !store.votes[s.id]);
+            const next = listening() ? 0 : collection.songs.findIndex((s) => !store.votes[s.id]);
             selectSong(next === -1 ? 0 : next, options);
         }
 
@@ -3170,7 +3396,7 @@
         let pendingChoice = null;
 
         function openVote() {
-            if (!song || loading) return;
+            if (!song || loading || listening()) return;
             const ra = remaining('A'), rb = remaining('B');
             if (ra > 0 || rb > 0) {
                 const parts = [];
@@ -3335,6 +3561,145 @@
         }
 
         // ---------------------------------------------------------------
+        // Listening modes: Compare & vote (default) or Just listen
+        // ---------------------------------------------------------------
+
+        // Just listen plays one version per song, straight through, with no voting.
+        // listenKey is the deck it plays: A, unless the listener picks B.
+        let listenKey = 'A';
+
+        function listening() {
+            return store.mode === 'listen';
+        }
+
+        const MODE_NOTES = {
+            vote: 'Hear both versions of each song side by side, then vote for the one you prefer.',
+            listen: 'Play the collection straight through, one version of each song. Tap the other record any time to hear it instead.'
+        };
+
+        function modeSwitchHTML() {
+            const opt = (m, label) => `<button type="button" role="radio" data-mode="${m}" aria-checked="${store.mode === m}">${label}</button>`;
+            return `<div class="mode-switch" role="radiogroup" aria-label="How to listen">${opt('vote', 'Compare &amp; vote')}${opt('listen', 'Just listen')}</div>`;
+        }
+
+        function setMode(m) {
+            if (m === store.mode || !MODE_NOTES[m]) return;
+            store.mode = m;
+            saveStore();
+            if (m === 'listen') {
+                // Leave any vote in progress and settle back into the full view.
+                if ($('vote').classList.contains('open')) keepListening();
+                listenKey = live || 'A';
+                endedVersions = new Set();
+            }
+            renderAlbums();
+            updateUI();
+            toast(m === 'listen' ? 'Just listen: one version of each song, straight through' : 'Compare & vote: hear A and B, then vote');
+        }
+
+        // ---------------------------------------------------------------
+        // Album menu: every collection as a record sleeve
+        // ---------------------------------------------------------------
+
+        function renderAlbums() {
+            $('albums').querySelector('[data-mode-switch]').outerHTML = modeSwitchHTML().replace('class="mode-switch"', 'class="mode-switch" data-mode-switch');
+            $('modeNote').textContent = MODE_NOTES[store.mode] || MODE_NOTES.vote;
+            const voting = !listening();
+            $('sleeves').innerHTML = COLLECTIONS.map((c, ci) => {
+                const four = c.songs.length >= 4 ? c.songs.slice(0, 4) : c.songs.slice(0, 1);
+                const tiles = four.map((s) => `<i style="${esc(coverStyle(s, c.songs.indexOf(s) + ci * 10))}"></i>`).join('');
+                const n = c.songs.length;
+                const sub = `${n} song${n === 1 ? '' : 's'}${voting ? ` · voted ${votedCount(c)}/${n}` : ''}`;
+                const label = (SKINS.get(c.skin) || SKINS.get('default'))?.accent || '#b87333';
+                return `<button type="button" class="sleeve" data-album="${ci}" aria-label="${esc(c.name)}, ${sub}${c === collection ? ', playing now' : ''}">
+                    <span class="sleeve-art"><span class="disc" style="--label:${esc(label)}"></span><span class="mosaic${four.length === 1 ? ' one' : ''}">${tiles}</span></span>
+                    <span class="sleeve-name">${esc(c.name)}</span>
+                    <span class="sleeve-sub">${c === collection ? 'Playing now · ' : ''}${sub}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function openAlbums() {
+            closeMenus();
+            renderAlbums();
+            $('albumsClose').hidden = !song;
+            $('albums').classList.add('open');
+            // Focus the menu itself, so keyboard users can Tab to the sleeves without a ring showing on open.
+            $('albums').querySelector('.card').focus({ preventScroll: true });
+        }
+
+        function closeAlbums() {
+            $('albums').classList.remove('open');
+        }
+
+        // Picking a sleeve starts its music in the same tap, so phones allow the audio.
+        function pickAlbum(ci) {
+            audioCtx();
+            closeAlbums();
+            $('navAlbums').hidden = false;
+            flushOutbox();
+            flushPlays();
+            if (song && COLLECTIONS[ci] === collection) {
+                if (!(live && isPlaying(decks[live]))) pressDeck(listening() ? listenKey : 'A', { keepView: true });
+                return;
+            }
+            selectCollection(ci, { autoplay: listening() ? listenKey : 'A', keepView: true });
+        }
+
+        // ---------------------------------------------------------------
+        // Play counts: a version counts as one play once it has played
+        // 30 seconds (or nearly all of a shorter track) since the song was loaded.
+        // ---------------------------------------------------------------
+
+        const PLAY_SECONDS = 30;
+        let playedNow = {}; // version -> seconds heard since the song loaded, or true once counted
+
+        function countPlay(d, dt) {
+            if (!d.version || playedNow[d.version] === true) return;
+            const t = (playedNow[d.version] || 0) + dt;
+            const dur = d.el.duration;
+            const need = isFinite(dur) && dur > 0 ? Math.min(PLAY_SECONDS, dur * 0.9) : PLAY_SECONDS;
+            if (t < need) {
+                playedNow[d.version] = t;
+                return;
+            }
+            playedNow[d.version] = true;
+            sendPlay({ collection: collection.id, songId: song.id, version: d.version, listenerId: store.listenerId, mode: listening() ? 'listen' : 'vote' });
+        }
+
+        async function sendPlay(payload) {
+            if (collection.demo) {
+                console.info('[AB/noCD demo] play not sent:', payload);
+                return;
+            }
+            store.playOutbox.push(payload);
+            if (store.playOutbox.length > 200) store.playOutbox.splice(0, store.playOutbox.length - 200);
+            saveStore();
+            await flushPlays();
+        }
+
+        let flushingPlays = false;
+
+        async function flushPlays() {
+            if (flushingPlays) return;
+            flushingPlays = true;
+            try {
+                while (store.playOutbox.length) {
+                    try {
+                        const res = await fetch('/api/play', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(store.playOutbox[0]), keepalive: true });
+                        if (res.status >= 500) return; // Server trouble – retry later.
+                        store.playOutbox.shift(); // 4xx can never succeed, so drop it.
+                        saveStore();
+                    } catch (e) {
+                        return; // Offline – retry later.
+                    }
+                }
+            } finally {
+                flushingPlays = false;
+            }
+        }
+
+        // ---------------------------------------------------------------
         // Rendering
         // ---------------------------------------------------------------
 
@@ -3342,8 +3707,10 @@
         const ICON_PAUSE = '<path d="M3 1.5h2v9H3zM7 1.5h2v9H7z" fill="#fff"/>';
 
         function updateUI() {
+            const voting = !listening();
+            document.body.classList.toggle('listen-mode', !voting);
             $('collections').innerHTML = COLLECTIONS.map((c, i) =>
-                `<button role="tab" data-c="${i}" aria-current="${c === collection}" aria-selected="${c === collection}">${esc(c.name)}<sup>${votedCount(c)}/${c.songs.length}</sup></button>`
+                `<button role="tab" data-c="${i}" aria-current="${c === collection}" aria-selected="${c === collection}">${esc(c.name)}${voting ? `<sup>${votedCount(c)}/${c.songs.length}</sup>` : ''}</button>`
             ).join('');
             if (collection) syncSkin(collection);
             if (!song) return;
@@ -3351,7 +3718,7 @@
 
             const cover = coverStyle(song, songIdx + COLLECTIONS.indexOf(collection) * 10);
             const num = String(songIdx + 1).padStart(2, '0');
-            const vote = store.votes[song.id];
+            const vote = voting ? store.votes[song.id] : null;
 
             $('pickerName').textContent = collection.name;
             $('pickerCover').setAttribute('style', cover);
@@ -3361,12 +3728,13 @@
             // Which version is on, first so it survives truncation on narrow screens.
             const on = live ? `<span class="ver">${isPlaying(decks[live]) ? 'Playing' : 'Paused on'} ${live}</span> · ` : '';
             $('pickerSub').innerHTML = `${on}Song ${songIdx + 1} of ${collection.songs.length}${soFar}${vote ? ` · voted ${esc(vote.choice)}` : ''}`;
-            $('pickerList').innerHTML = `<button class="share-link" data-share type="button">${$('shareSong').querySelector('svg').outerHTML}Share ${esc(collection.name)}</button>` +
+            $('pickerList').innerHTML = `<div class="picker-mode">${modeSwitchHTML()}</div>` +
+                `<button class="share-link" data-share type="button">${$('shareSong').querySelector('svg').outerHTML}Share ${esc(collection.name)}</button>` +
                 collection.songs.map((s, i) => {
-                    const v = store.votes[s.id];
+                    const v = voting && store.votes[s.id];
                     return `<button data-s="${i}" class="${i === songIdx ? 'current' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(s.title)}</span><span class="v">${v ? `✓ ${v.choice}` : ''}</span></button>`;
                 }).join('');
-            $('dots').innerHTML = collection.songs.map((s, i) => `<i class="${store.votes[s.id] ? 'voted' : ''} ${i === songIdx ? 'current' : ''}"></i>`).join('');
+            $('dots').innerHTML = collection.songs.map((s, i) => `<i class="${voting && store.votes[s.id] ? 'voted' : ''} ${i === songIdx ? 'current' : ''}"></i>`).join('');
             $('prevSong').disabled = songIdx === 0;
             $('nextSong').disabled = songIdx === collection.songs.length - 1;
 
@@ -3464,6 +3832,7 @@
             let hint = '';
             const anyPlaying = isPlaying(decks.A) || isPlaying(decks.B);
             if (loading) hint = 'Pressing records…';
+            else if (!anyPlaying && listening()) hint = live ? 'Paused · press Play' : 'Press Play';
             else if (!anyPlaying && !$('vote').classList.contains('open')) hint = vote ? `You picked ${vote.choice} · press Play to listen again` : live ? 'Paused · press Play or tap a record' : 'Press Play, or tap a record';
             else if (anyPlaying && (drumHintUntil > performance.now() || (!store.drumHinted && musicTime > 20))) {
                 if (!drumHintUntil) {
@@ -3528,6 +3897,7 @@
                     anyPlaying = true;
                     const h = store.heard[song.id] || (store.heard[song.id] = {});
                     h[d.version] = (h[d.version] || 0) + dt;
+                    countPlay(d, dt);
                 }
             }
 
@@ -3783,7 +4153,9 @@
                 const si = route && route.si !== -1 ? route.si : Math.max(0, songs.findIndex((s) => !store.votes[s.id]));
                 return { ci, si };
             })();
-            enter.textContent = `Enter & play “${COLLECTIONS[pick.ci].songs[pick.si].title}”`;
+            // The main page opens on the album menu; a shared link goes straight to its song.
+            const linked = !!route && route.ci !== -1;
+            enter.textContent = linked ? `Enter & play “${COLLECTIONS[pick.ci].songs[pick.si].title}”` : 'Enter the room';
             enter.focus({ preventScroll: true });
             // A shared link already shows its collection's room behind the welcome card. Not awaited:
             // the room image can take seconds on a phone, and the buttons must work meanwhile.
@@ -3799,12 +4171,36 @@
                 e.preventDefault();
                 audioCtx();
                 $('welcome').classList.remove('open');
+                flushPlays();
+                if (!linked) {
+                    if (route?.missing) toast("That collection isn't available any more – pick another.");
+                    openAlbums();
+                    return;
+                }
+                $('navAlbums').hidden = false;
                 collection = COLLECTIONS[pick.ci];
                 selectSong(pick.si, { autoplay: 'A', keepView: true });
                 if (route?.missing) toast("That song isn't available any more – here's what's playing now.");
                 // Show once that the slider moves.
                 setTimeout(() => $('xfader').classList.add('nudge'), 2400);
                 flushOutbox();
+            });
+
+            $('navAlbums').addEventListener('click', openAlbums);
+            $('albumsClose').addEventListener('click', closeAlbums);
+            $('sleeves').addEventListener('click', (e) => {
+                const b = e.target.closest('[data-album]');
+                if (b) pickAlbum(Number(b.dataset.album));
+            });
+            const warmAlbum = (e) => {
+                const b = e.target.closest?.('[data-album]');
+                if (b) prefetchSkin(COLLECTIONS[b.dataset.album]);
+            };
+            $('sleeves').addEventListener('pointerover', warmAlbum);
+            $('sleeves').addEventListener('focusin', warmAlbum);
+            document.addEventListener('click', (e) => {
+                const b = e.target.closest('[data-mode]');
+                if (b) setMode(b.dataset.mode);
             });
 
             $('barPlay').addEventListener('click', togglePlay);
@@ -3867,12 +4263,16 @@
             document.addEventListener('keydown', (e) => {
                 if (e.target.closest('input, textarea')) return;
                 if (e.key === 'Escape') {
+                    if ($('albums').classList.contains('open')) {
+                        if (song) closeAlbums();
+                        return;
+                    }
                     if (!$('voteThanks').hidden) continueAfterVote();
                     else if ($('vote').classList.contains('open')) keepListening();
                     closeMenus();
                     return;
                 }
-                if ($('welcome').classList.contains('open') || $('vote').classList.contains('open') || e.metaKey || e.ctrlKey) return;
+                if ($('welcome').classList.contains('open') || $('albums').classList.contains('open') || $('vote').classList.contains('open') || e.metaKey || e.ctrlKey) return;
                 const key = e.key.toLowerCase();
                 if (key === 's') openVote();
                 else if (key === ' ' && !e.target.closest('button, [role=slider]')) {

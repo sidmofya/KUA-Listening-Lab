@@ -33,6 +33,13 @@ export default async (req) => {
         return json({ votes: all.filter(Boolean) });
     }
 
+    // Play counts per song and version, worked out from the play keys:
+    // { plays: { [songId]: { v1: { plays, listen, listeners }, v2: {…}, listeners } }, total }
+    if (route === 'plays' && method === 'GET') {
+        const { blobs } = await store('plays').list();
+        return json(tallyPlays(blobs.map((b) => b.key)));
+    }
+
     // Create or update a collection: { id, name?, theme?, artist?, skin? }
     // skin is a room id from public/skins.json; 'default' clears it.
     if (route === 'collection' && method === 'POST') {
@@ -126,12 +133,38 @@ export default async (req) => {
 
 const SKIN_IDS = new Set(skinList.skins.map((s) => s.id));
 
+// Keys look like <songId>/<v1|v2>/<listenerId>/<ms.random>-<v|l>; l marks a Just listen play.
+function tallyPlays(keys) {
+    const plays = {};
+    for (const key of keys) {
+        const [songId, version, listenerId, stamp] = key.split('/');
+        if (!stamp || !['v1', 'v2'].includes(version)) continue;
+        const s = plays[songId] || (plays[songId] = { v1: { plays: 0, listen: 0, ids: new Set() }, v2: { plays: 0, listen: 0, ids: new Set() }, ids: new Set() });
+        s[version].plays++;
+        if (stamp.endsWith('-l')) s[version].listen++;
+        s[version].ids.add(listenerId);
+        s.ids.add(listenerId);
+    }
+    for (const s of Object.values(plays)) {
+        for (const v of ['v1', 'v2']) {
+            s[v].listeners = s[v].ids.size;
+            delete s[v].ids;
+        }
+        s.listeners = s.ids.size;
+        delete s.ids;
+    }
+    return { plays, total: keys.length };
+}
+
 async function removeSongFiles(song) {
     const jobs = [song.v1, song.v2].filter(Boolean).map((v) => deleteAudio(v.key));
     if (song.cover) jobs.push(store('covers').delete(song.cover.key));
     const votes = store('votes');
     const { blobs } = await votes.list({ prefix: `${song.id}/` });
     jobs.push(...blobs.map((b) => votes.delete(b.key)));
+    const plays = store('plays');
+    const played = await plays.list({ prefix: `${song.id}/` });
+    jobs.push(...played.blobs.map((b) => plays.delete(b.key)));
     const captions = store('captions');
     jobs.push(...['v1', 'v2'].map((v) => captions.delete(`${song.id}/${v}`)));
     await Promise.all(jobs);
