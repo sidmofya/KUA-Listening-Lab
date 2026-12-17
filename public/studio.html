@@ -721,6 +721,101 @@
             min-height: 1.3em;
         }
 
+        /* ---------- Listener updates ---------- */
+
+        .sub-counts {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .sub-counts th, .sub-counts td {
+            padding: 7px 8px 7px 0;
+            text-align: left;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sub-counts th {
+            font-family: var(--mono);
+            font-size: 10.5px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            border-top: 0;
+        }
+
+        .sub-counts td:not(:first-child) {
+            font-family: var(--mono);
+        }
+
+        .upd-section {
+            border-top: 1px solid var(--line-soft);
+            margin-top: 18px;
+            padding-top: 14px;
+        }
+
+        .upd-section > h3 {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .queue-item {
+            display: grid;
+            grid-template-columns: 48px 1fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .queue-item .thumb {
+            width: 48px;
+            height: 48px;
+        }
+
+        .queue-item .bar {
+            margin-top: 4px;
+        }
+
+        .song-pick {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 5px 0;
+            font-size: 14px;
+        }
+
+        .song-pick input {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--copper-lt);
+        }
+
+        .sent-list {
+            list-style: none;
+            margin-top: 8px;
+            font-size: 13px;
+            line-height: 1.8;
+            color: var(--muted);
+        }
+
+        .preview-card {
+            width: min(680px, 100%) !important;
+            height: min(860px, 100%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-card iframe {
+            flex: 1;
+            width: 100%;
+            margin-top: 12px;
+            border: 1px solid var(--line-soft);
+            background: #1b1a18;
+        }
+
         /* ---------- Modal & toast ---------- */
 
         .modal {
@@ -870,6 +965,56 @@
                 <div id="resultsBody"><p class="mono">Loading votes…</p></div>
             </section>
 
+            <!-- Listener updates -->
+            <section class="card" id="updatesCard">
+                <div class="card-head">
+                    <h2>Listener updates</h2>
+                    <div class="row">
+                        <button class="btn ghost small" type="button" id="refreshUpdates">Refresh</button>
+                        <button class="btn small" type="button" id="downloadSubsCsv">Download subscribers CSV</button>
+                    </div>
+                </div>
+                <p class="note warn" id="mailStatus" hidden></p>
+                <div id="subCounts"><p class="mono">Loading subscribers…</p></div>
+                <label class="field" style="max-width:340px">
+                    <span>Send tests to</span>
+                    <input type="text" id="testTo" inputmode="email" autocomplete="email" placeholder="you@example.com">
+                </label>
+
+                <div class="upd-section">
+                    <h3>Freshly baked</h3>
+                    <p class="mono" style="margin-top:4px">One email per new song, to Freshly baked subscribers. A song joins this list once both versions are uploaded.</p>
+                    <div id="freshQueue"></div>
+                </div>
+
+                <div class="upd-section">
+                    <h3>Monthly update</h3>
+                    <label class="field">
+                        <span>Subject</span>
+                        <input type="text" id="monthlySubject" maxlength="140">
+                    </label>
+                    <label class="field">
+                        <span>News (a blank line starts a new paragraph; links work)</span>
+                        <textarea id="monthlyNews" style="min-height:160px" maxlength="20000"></textarea>
+                    </label>
+                    <div class="field">
+                        <span class="mono">Songs to include</span>
+                        <div id="monthlySongs"></div>
+                    </div>
+                    <div class="row" style="margin-top:14px;justify-content:flex-end">
+                        <button class="btn ghost small" type="button" id="monthlyPreview">Preview</button>
+                        <button class="btn ghost small" type="button" id="monthlyTest">Send test</button>
+                        <button class="btn small" type="button" id="monthlySend">Send</button>
+                    </div>
+                    <div class="bar" id="monthlyBar" hidden><i></i></div>
+                </div>
+
+                <details class="upd-section" id="sentBox">
+                    <summary>Sent updates</summary>
+                    <ul class="sent-list" id="sentList"></ul>
+                </details>
+            </section>
+
             <!-- Collections -->
             <div id="collections"></div>
         </div>
@@ -895,6 +1040,20 @@
                 <button class="btn" type="submit">Save theme</button>
             </div>
         </form>
+    </div>
+
+    <!-- Email preview -->
+    <div class="modal" id="previewModal" hidden>
+        <div class="card preview-card">
+            <div class="card-head" style="margin:0">
+                <div>
+                    <div class="kicker">Email preview</div>
+                    <h2 id="previewSubject" style="margin-top:4px;text-transform:none"></h2>
+                </div>
+                <button class="btn ghost small" type="button" id="previewClose">Close</button>
+            </div>
+            <iframe id="previewFrame" title="Email preview" sandbox></iframe>
+        </div>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1024,6 +1183,7 @@
             renderCollections();
             renderBatch();
             loadVotes().catch(() => {});
+            loadUpdates().catch((err) => toast(err.message));
         }
 
         $('login').addEventListener('submit', async (e) => {
@@ -1780,7 +1940,223 @@
             catalog = await api('/api/admin/catalog');
             renderCollections();
             renderResults();
+            renderUpdates();
         }
+
+        // ---------------------------------------------------------------
+        // Listener updates: Freshly baked (one email per new song) and Monthly.
+        // Sends go out in batches of 100, one request each, so a send can be
+        // resumed if this tab closes part-way.
+        // ---------------------------------------------------------------
+
+        let subscribers = [];
+        let sends = [];
+        const sending = new Map(); // send id or song id → { sent, total }
+        const LIST_NAMES = { fresh: 'Freshly baked', monthly: 'Monthly' };
+
+        async function loadUpdates() {
+            const [s, j] = await Promise.all([api('/api/admin/subscribers'), api('/api/admin/sends')]);
+            subscribers = s.subscribers;
+            sends = j.sends;
+            renderUpdates();
+        }
+
+        const liveAt = (s) => [s.v1?.uploadedAt, s.v2?.uploadedAt].filter(Boolean).sort().pop() || s.createdAt || '';
+        const shortDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+        const audience = (list) => subscribers.filter((s) => s.channel === 'email' && s.status === 'active' && s.lists.includes(list)).length;
+        const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+        function liveSongs() {
+            return catalog.collections.flatMap((c) => c.order.map((id) => c.songs[id]).filter((s) => s && s.v1 && s.v2).map((song) => ({ c, song })))
+                .sort((a, b) => liveAt(b.song).localeCompare(liveAt(a.song)));
+        }
+
+        function renderUpdates() {
+            if (!catalog) return;
+            const mail = catalog.mail || {};
+            $('mailStatus').hidden = mail.ready && !mail.dryRun;
+            $('mailStatus').textContent = !mail.ready
+                ? 'Email isn’t set up yet: add RESEND_API_KEY and UPDATES_FROM in Netlify’s environment variables. Until then listeners don’t see Get updates.'
+                : 'Dry run: emails are saved to the outbox store, not sent.';
+            if (!$('testTo').value) $('testTo').value = localStorage.getItem('studio:testTo') || mail.testTo || '';
+
+            // Counts: who gets what
+            const count = (list, ch, st) => subscribers.filter((s) => s.channel === ch && s.lists.includes(list) && st.includes(s.status)).length;
+            const unsub = subscribers.filter((s) => s.status === 'unsubscribed').length;
+            $('subCounts').innerHTML = `<table class="sub-counts">
+                <tr><th></th><th>EMAIL · CONFIRMED</th><th>EMAIL · NOT YET CONFIRMED</th><th>TEXT · WAITING FOR SMS SERVICE</th></tr>
+                ${Object.entries(LIST_NAMES).map(([id, name]) => `<tr><td>${name}</td><td>${count(id, 'email', ['active'])}</td><td>${count(id, 'email', ['pending'])}</td><td>${count(id, 'sms', ['waiting'])}</td></tr>`).join('')}
+            </table><p class="mono" style="margin-top:8px">${plural(subscribers.length - unsub, 'subscriber')}${unsub ? ` · ${unsub} unsubscribed` : ''}. Only confirmed email subscribers get sends.</p>`;
+            $('downloadSubsCsv').disabled = !subscribers.length;
+
+            // Freshly baked queue
+            const queue = liveSongs().filter(({ song }) => !song.announcedAt && !song.announceSkipped);
+            const n = audience('fresh');
+            const open = (songId) => sends.find((j) => j.kind === 'fresh' && j.songId === songId && !j.finishedAt);
+            $('freshQueue').innerHTML = queue.length
+                ? queue.map(({ c, song }) => {
+                    const p = sending.get(song.id) || open(song.id);
+                    const pct = p && p.total ? Math.round((p.sent / p.total) * 100) : 0;
+                    return `<div class="queue-item" data-song="${esc(song.id)}">
+                        <div class="thumb" style="${song.cover ? `background-image:url('/api/cover/${encodeURI(song.cover.key)}')` : ''}"></div>
+                        <div><div class="item-title">${esc(song.title)}</div><div class="mono">${esc(c.name)} · live ${shortDate(liveAt(song))}</div>
+                            ${p ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}</div>
+                        <div class="row">
+                            <button class="btn ghost small" type="button" data-fresh="preview">Preview</button>
+                            <button class="btn ghost small" type="button" data-fresh="test">Send test</button>
+                            <button class="btn ghost small" type="button" data-fresh="skip" title="It went out before updates existed">Skip</button>
+                            <button class="btn small" type="button" data-fresh="send" ${sending.has(song.id) || !catalog.mail?.ready ? 'disabled' : ''}>${p ? `Resume · ${p.sent}/${p.total}` : `Send to ${n}`}</button>
+                        </div>
+                    </div>`;
+                }).join('') + (queue.length > 1 ? `<div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn ghost small" type="button" id="skipAllFresh">Skip all ${queue.length}: they’re already out</button></div>` : '')
+                : '<p class="mono" style="margin-top:10px">Nothing waiting. New songs appear here once both versions are uploaded.</p>';
+
+            // Monthly: songs live since the last monthly are ticked; older ones sit under a fold.
+            const lastMonthly = sends.find((j) => j.kind === 'monthly' && j.finishedAt);
+            const since = lastMonthly?.createdAt || new Date(Date.now() - 31 * 864e5).toISOString();
+            const picked = new Set([...document.querySelectorAll('#monthlySongs input:checked')].map((i) => i.value));
+            const touched = $('monthlySongs').dataset.touched === '1';
+            const pick = ({ c, song }) => `<label class="song-pick"><input type="checkbox" value="${esc(song.id)}" ${(touched ? picked.has(song.id) : liveAt(song) > since) ? 'checked' : ''}>
+                <span>${esc(song.title)} <span class="mono">· ${esc(c.name)} · live ${shortDate(liveAt(song))}</span></span></label>`;
+            const all = liveSongs();
+            const fresh = all.filter(({ song }) => liveAt(song) > since);
+            const older = all.filter(({ song }) => liveAt(song) <= since);
+            $('monthlySongs').innerHTML = (fresh.length ? fresh.map(pick).join('') : `<p class="mono" style="margin-top:6px">No new songs since ${lastMonthly ? 'the last monthly update' : 'last month'}.</p>`)
+                + (older.length ? `<details><summary>Older songs (${older.length})</summary>${older.map(pick).join('')}</details>` : '');
+            if (!$('monthlySubject').value) $('monthlySubject').value = localStorage.getItem('studio:monthlySubject') || `KŮA · ${new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`;
+            if (!$('monthlyNews').value) $('monthlyNews').value = localStorage.getItem('studio:monthlyNews') || '';
+            const openMonthly = sends.find((j) => j.kind === 'monthly' && !j.finishedAt);
+            const busy = sending.has('monthly');
+            $('monthlySend').disabled = busy || !catalog.mail?.ready;
+            $('monthlySend').textContent = openMonthly && !busy ? `Resume · ${openMonthly.sent}/${openMonthly.total}` : `Send to ${audience('monthly')}`;
+
+            // History
+            $('sentList').innerHTML = sends.length
+                ? sends.map((j) => {
+                    const what = j.kind === 'fresh' ? `Freshly baked: ${esc(catalog.collections.flatMap((c) => Object.values(c.songs)).find((s) => s.id === j.songId)?.title || j.songId)}` : `Monthly: ${esc(j.subject)}`;
+                    return `<li>${shortDate(j.createdAt)} · ${what} · ${j.finishedAt ? `sent to ${j.total}` : `<span style="color:var(--warn)">stopped at ${j.sent}/${j.total}</span>`}</li>`;
+                }).join('')
+                : '<li>Nothing sent yet.</li>';
+        }
+
+        function monthlySpec() {
+            return {
+                kind: 'monthly',
+                subject: $('monthlySubject').value.trim(),
+                news: $('monthlyNews').value.trim(),
+                songIds: [...document.querySelectorAll('#monthlySongs input:checked')].map((i) => i.value)
+            };
+        }
+
+        async function previewUpdate(spec) {
+            const m = await api('/api/admin/send/preview', { method: 'POST', body: spec });
+            $('previewSubject').textContent = m.subject;
+            $('previewFrame').srcdoc = m.html;
+            $('previewModal').hidden = false;
+        }
+
+        async function testUpdate(spec) {
+            const to = $('testTo').value.trim();
+            if (!to) {
+                $('testTo').focus();
+                throw new Error('Enter the address to send tests to');
+            }
+            localStorage.setItem('studio:testTo', to);
+            const r = await api('/api/admin/send/test', { method: 'POST', body: { ...spec, to } });
+            toast(`Test sent to ${r.to}`);
+        }
+
+        // Start (or resume) a send, then push it out one batch at a time.
+        async function runSend(spec, tag) {
+            let { send } = await api('/api/admin/send', { method: 'POST', body: spec });
+            sending.set(tag, send);
+            renderUpdates();
+            try {
+                while (!send.finishedAt) {
+                    ({ send } = await api('/api/admin/send/next', { method: 'POST', body: { id: send.id } }));
+                    sending.set(tag, send);
+                    renderUpdates();
+                }
+                return send;
+            } finally {
+                sending.delete(tag);
+            }
+        }
+
+        $('freshQueue').addEventListener('click', async (e) => {
+            const b = e.target.closest('[data-fresh]');
+            if (!b) return;
+            const songId = b.closest('[data-song]').dataset.song;
+            const song = liveSongs().find((x) => x.song.id === songId)?.song;
+            const spec = { kind: 'fresh', songId };
+            try {
+                if (b.dataset.fresh === 'preview') await previewUpdate(spec);
+                else if (b.dataset.fresh === 'test') await testUpdate(spec);
+                else if (b.dataset.fresh === 'skip') {
+                    await api('/api/admin/announce/skip', { method: 'POST', body: { songIds: [songId] } });
+                    await refresh();
+                } else if (b.dataset.fresh === 'send') {
+                    const n = audience('fresh');
+                    if (!confirm(`Send “Freshly baked: ${song?.title}” to ${plural(n, 'subscriber')}? This can't be undone.`)) return;
+                    const done = await runSend(spec, songId);
+                    toast(`Freshly baked: ${song?.title} went to ${plural(done.total, 'subscriber')}`);
+                    await refresh();
+                    await loadUpdates();
+                }
+            } catch (err) {
+                toast(err.message);
+                loadUpdates().catch(() => {});
+            }
+        });
+
+        $('updatesCard').addEventListener('click', async (e) => {
+            if (e.target.id !== 'skipAllFresh') return;
+            const ids = liveSongs().filter(({ song }) => !song.announcedAt && !song.announceSkipped).map(({ song }) => song.id);
+            if (!confirm(`Take all ${ids.length} songs out of the Freshly baked list without emailing anyone?`)) return;
+            try {
+                await api('/api/admin/announce/skip', { method: 'POST', body: { songIds: ids } });
+                await refresh();
+            } catch (err) {
+                toast(err.message);
+            }
+        });
+
+        $('monthlyPreview').addEventListener('click', () => previewUpdate(monthlySpec()).catch((err) => toast(err.message)));
+        $('monthlyTest').addEventListener('click', () => testUpdate(monthlySpec()).catch((err) => toast(err.message)));
+        $('monthlySend').addEventListener('click', async () => {
+            const spec = monthlySpec();
+            const open = sends.find((j) => j.kind === 'monthly' && !j.finishedAt);
+            if (open && !confirm(`Resume the monthly update “${open.subject}” (${open.sent} of ${open.total} sent)?`)) return;
+            if (!open && !confirm(`Send “${spec.subject}” to ${plural(audience('monthly'), 'subscriber')}? This can't be undone.`)) return;
+            try {
+                // A stopped send carries on with what it started with, not the current draft.
+                const done = await runSend(open ? { resume: open.id } : spec, 'monthly');
+                toast(`“${done.subject}” went to ${plural(done.total, 'subscriber')}`);
+                if (!open) {
+                    $('monthlyNews').value = '';
+                    $('monthlySubject').value = '';
+                    localStorage.removeItem('studio:monthlyNews');
+                    localStorage.removeItem('studio:monthlySubject');
+                    $('monthlySongs').dataset.touched = '';
+                }
+                await loadUpdates();
+            } catch (err) {
+                toast(err.message);
+                loadUpdates().catch(() => {});
+            }
+        });
+        $('monthlySubject').addEventListener('input', () => localStorage.setItem('studio:monthlySubject', $('monthlySubject').value));
+        $('monthlyNews').addEventListener('input', () => localStorage.setItem('studio:monthlyNews', $('monthlyNews').value));
+        $('monthlySongs').addEventListener('change', () => $('monthlySongs').dataset.touched = '1');
+        $('refreshUpdates').addEventListener('click', () => loadUpdates().catch((err) => toast(err.message)));
+        $('previewClose').addEventListener('click', () => $('previewModal').hidden = true);
+        $('previewModal').addEventListener('click', (e) => {
+            if (e.target === $('previewModal')) $('previewModal').hidden = true;
+        });
+        $('downloadSubsCsv').addEventListener('click', () => {
+            const rows = subscribers.map((s) => [s.channel, s.contact, s.status, s.lists.map((l) => LIST_NAMES[l]).join(' + '), s.source, s.createdAt, s.confirmedAt, s.unsubscribedAt]);
+            saveCsv('abnocd-subscribers', ['channel', 'contact', 'status', 'lists', 'signedUpFrom', 'signedUpAt', 'confirmedAt', 'unsubscribedAt'], rows);
+        });
 
         // ---------------------------------------------------------------
         // Collections
