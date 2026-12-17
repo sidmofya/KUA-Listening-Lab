@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
+import { publicXray } from './xray.mjs';
 
 // Audio is stored and served in parts this size, keeping every request and
 // response under Netlify's ~6 MB function payload limit.
@@ -115,11 +116,18 @@ export function publicCatalog(catalog) {
                         captions: s.captions ? {
                             v1: s.captions.v1 ? `/api/captions/${encodeURIComponent(s.id)}/v1?r=${s.captions.v1.rev}` : null,
                             v2: s.captions.v2 ? `/api/captions/${encodeURIComponent(s.id)}/v2?r=${s.captions.v2.rev}` : null
-                        } : null
+                        } : null,
+                        // Optional "How this song began" extra; songs without one look exactly as before.
+                        ...xrayField(s)
                     }))
             }))
             .filter((c) => c.songs.length)
     };
+}
+
+function xrayField(song) {
+    const xray = publicXray(song.xray);
+    return xray ? { xray } : {};
 }
 
 export async function deleteAudio(key) {

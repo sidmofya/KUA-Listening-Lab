@@ -1227,6 +1227,173 @@
             margin-top: 10px;
         }
 
+        /* ---------- X-ray: "How this song began", offered once a song has a vote ---------- */
+
+        .xray-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 44px;
+            margin-top: 8px;
+            padding: 6px 0;
+            text-align: left;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.86);
+            transition: color 0.2s ease;
+        }
+
+        .xray-row:hover {
+            color: var(--copper-lt);
+        }
+
+        .xray-row svg {
+            flex: none;
+            color: var(--copper-lt);
+        }
+
+        .xray-row .dur {
+            color: var(--muted);
+        }
+
+        .picker-list .xray-row {
+            display: flex;
+            margin: 0;
+            padding: 10px 16px;
+            font-size: 10.5px;
+            border-bottom: 1px solid var(--line-soft);
+        }
+
+        .xray-card h2 {
+            font-family: var(--cond);
+            font-weight: 700;
+            font-size: 30px;
+            line-height: 1.05;
+            text-transform: none;
+            letter-spacing: -0.01em;
+        }
+
+        .xray-card h2:focus {
+            outline: none;
+        }
+
+        .xray-card .xray-note {
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .xray-transport {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .xray-play {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 104px;
+            min-height: 44px;
+            padding: 0 16px;
+            background: #fff;
+            color: #000;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            transition: background 0.2s ease;
+        }
+
+        .xray-play:hover {
+            background: var(--copper-lt);
+        }
+
+        .xray-seek {
+            flex: 1;
+            min-width: 0;
+            height: 44px;
+            accent-color: var(--copper-lt);
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .xray-time {
+            flex: none;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .xray-error:empty {
+            display: none;
+        }
+
+        .xray-error p {
+            color: #fff;
+        }
+
+        .xray-desc {
+            margin-top: 16px;
+            border-top: 1px solid var(--line-soft);
+        }
+
+        .xray-desc summary {
+            display: flex;
+            align-items: center;
+            min-height: 44px;
+            cursor: pointer;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .xray-desc summary {
+            list-style: none;
+        }
+
+        .xray-desc summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .xray-desc summary::after {
+            content: '+';
+            margin-left: 8px;
+            color: var(--copper-lt);
+        }
+
+        .xray-desc[open] summary::after {
+            content: '−';
+        }
+
+        .xray-desc summary:focus-visible {
+            outline: 2px solid var(--copper-lt);
+            outline-offset: 2px;
+        }
+
+        .xray-desc p {
+            margin-top: 0;
+        }
+
+        @media (max-width: 380px) {
+            .xray-transport {
+                flex-wrap: wrap;
+            }
+
+            .xray-seek {
+                flex-basis: 100%;
+                order: 3;
+            }
+        }
+
         .choices {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1603,11 +1770,31 @@
             <div class="card" id="voteThanks" hidden>
                 <div class="kicker" id="thanksKicker"></div>
                 <h1 style="margin-top:8px;font-size:44px" id="thanksTitle">Thank you.</h1>
+                <button class="xray-row" type="button" id="thanksXray" hidden></button>
                 <p>Know someone with good ears? Send them this song – they'll hear it blind, just like you did.</p>
                 <button class="cta" type="button" id="thanksShare">Share this song</button>
                 <button class="cta ghost" type="button" id="thanksNext">Next song</button>
             </div>
+            <!-- X-ray detail: one card, moved here from the thank-you card or into #xrayOverlay from the picker -->
+            <div class="card xray-card" id="xrayCard" hidden>
+                <div class="kicker" id="xrayKicker"></div>
+                <h2 id="xrayTitle" style="margin-top:6px" tabindex="-1">How this song began</h2>
+                <p class="xray-note" id="xrayNote"></p>
+                <div class="xray-transport">
+                    <button class="xray-play" type="button" id="xrayPlay"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" id="xrayPlayIcon"></svg><span id="xrayPlayLabel">Play</span></button>
+                    <input class="xray-seek" type="range" id="xraySeek" min="0" max="1" step="0.1" value="0" aria-label="Position in the clip">
+                    <span class="xray-time" id="xrayTime" aria-hidden="true">0:00 / 0:00</span>
+                </div>
+                <div class="xray-error" id="xrayError" role="alert"></div>
+                <details class="xray-desc" id="xrayDesc">
+                    <summary>Audio description</summary>
+                    <p id="xrayDescText"></p>
+                </details>
+                <button class="cta ghost" type="button" id="xrayBack">Back</button>
+            </div>
         </div>
+
+        <div class="overlay" id="xrayOverlay" role="dialog" aria-modal="true" aria-labelledby="xrayTitle"></div>
 
         <!-- Collection complete -->
         <div class="overlay" id="done">
@@ -3002,7 +3189,7 @@
         function backgroundTick(d) {
             const t = d.el.currentTime, step = t - (d.lastT || t);
             d.lastT = t;
-            if (!document.hidden || !song || d.el.paused || d.el.seeking || !(step > 0 && step < 2)) return;
+            if (!document.hidden || !song || xr.active || d.el.paused || d.el.seeking || !(step > 0 && step < 2)) return;
             const h = store.heard[song.id] || (store.heard[song.id] = {});
             h[d.version] = (h[d.version] || 0) + step;
             if (Date.now() - backgroundSaved > 5000) {
@@ -3094,7 +3281,7 @@
         // keepView: leave the camera where it is (room view during continuous play).
         // auto: a switch made by continuous play, not counted as the listener's.
         function pressDeck(key, { keepView = false, auto = false } = {}) {
-            if (!song || loading || !decks[key].el) return;
+            if (!song || loading || !decks[key].el || xr.active) return;
             audioCtx();
             closeMenus();
             if (!auto) listenKey = key;
@@ -3158,6 +3345,7 @@
 
         function onDeckEnded(d) {
             savePositions();
+            if (xr.active) return; // the X-ray clip owns the transport; nothing advances underneath it
             if (!song || d.key !== live) return updateUI();
             endedVersions.add(d.key);
             const keepView = view === 'wide';
@@ -3226,6 +3414,7 @@
         // autoplay: true or 'A' starts deck A, 'B' starts deck B. If the camera is already on that
         // deck it stays there, so skipping songs on B doesn't zoom out and back in.
         async function selectSong(idx, { autoplay = false, keepView = false } = {}) {
+            closeXray({ resume: false, focus: false });
             const token = ++loadToken;
             const autoKey = autoplay === 'B' ? 'B' : 'A';
             endedVersions = new Set();
@@ -3262,7 +3451,7 @@
         // Skipping from the song picker: if music was playing, the new song starts straight away
         // on the same slider position (A, B or the room view); if paused, it waits.
         function goToSong(idx) {
-            if (!song) return;
+            if (!song || xr.active) return;
             if (idx === songIdx) return closeMenus();
             const playing = !!live && isPlaying(decks[live]);
             const key = listening() ? listenKey : view === 'B' ? 'B' : 'A';
@@ -3361,7 +3550,7 @@
         let pendingChoice = null;
 
         function openVote() {
-            if (!song || loading || listening()) return;
+            if (!song || loading || listening() || xr.active) return;
             const ra = remaining('A'), rb = remaining('B');
             if (ra > 0 || rb > 0) {
                 const parts = [];
@@ -3487,6 +3676,8 @@
             }
             $('thanksKicker').textContent = `${collection.name} · ${song.title}`;
             $('thanksTitle').textContent = prior ? `Changed to ${pendingChoice}.` : `Voted ${pendingChoice}. Thank you.`;
+            $('thanksXray').hidden = !xrayOffered(song);
+            $('thanksXray').innerHTML = xrayOffered(song) ? xrayRowHTML(xrayFor(song)) : '';
             $('voteForm').hidden = true;
             $('voteThanks').hidden = false;
             $('thanksShare').focus();
@@ -3549,6 +3740,7 @@
 
         function setMode(m) {
             if (m === store.mode || !MODE_NOTES[m]) return;
+            closeXray({ resume: false, focus: false });
             store.mode = m;
             saveStore();
             if (m === 'listen') {
@@ -3585,6 +3777,7 @@
         }
 
         function openAlbums() {
+            closeXray({ resume: false, focus: false });
             closeMenus();
             renderAlbums();
             $('albumsClose').hidden = !song;
@@ -3665,6 +3858,227 @@
         }
 
         // ---------------------------------------------------------------
+        // X-ray ("How this song began"): an optional artist clip per song, set in the Studio.
+        // Offered only for a song this browser has voted on, on the thank-you card and in the
+        // song picker. The clip plays on its own element, never through the decks: while it is
+        // open both decks are paused and nothing counts towards heard time, plays or votes.
+        // ---------------------------------------------------------------
+
+        const XRAY_HEAD = 'How this song began';
+        const ICON_XRAY = '<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 1.5l7 4.5-7 4.5z" fill="currentColor"/></svg>';
+        const XRAY_ICONS = {
+            play: '<path d="M3 1.5l7 4.5-7 4.5z" fill="currentColor"/>',
+            pause: '<path d="M3 1.5h2v9H3zM7 1.5h2v9H7z" fill="currentColor"/>',
+            replay: '<path d="M6 2.2a3.8 3.8 0 1 1-3.6 2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.6 1.6l.8 3.4 3.3-.9z" fill="currentColor"/>'
+        };
+
+        // surface: 'thanks' or 'picker'; resumeKey: the deck that was playing when the clip opened.
+        const xr = { active: false, token: 0, songId: null, surface: null, resumeKey: null, ended: false, failed: false };
+        let xrayEl = null;
+
+        // A complete published descriptor, or null (absent, withdrawn or malformed: no X-ray at all).
+        function xrayFor(s) {
+            const x = s && s.xray;
+            if (!x || typeof x !== 'object') return null;
+            const dur = Number(x.durationSec);
+            if (typeof x.src !== 'string' || !x.src.startsWith('/api/audio/') || !(dur > 0 && isFinite(dur))) return null;
+            if (typeof x.description !== 'string' || !x.description.trim()) return null;
+            return x;
+        }
+
+        // The one visibility rule: a published clip, and a vote for this song saved in this browser.
+        function xrayOffered(s) {
+            return !!(s && store.votes[s.id] && xrayFor(s));
+        }
+
+        function xrayRowHTML(x) {
+            return `${ICON_XRAY} <span>${XRAY_HEAD}</span> <span class="dur">· ${fmt(Math.round(x.durationSec))}</span>`;
+        }
+
+        function xrayPlayer() {
+            if (xrayEl) return xrayEl;
+            const el = new Audio();
+            el.preload = 'none';
+            const mine = () => xr.active && el === xrayEl;
+            el.addEventListener('loadedmetadata', () => mine() && renderXray());
+            el.addEventListener('timeupdate', () => mine() && renderXrayTime());
+            el.addEventListener('play', () => mine() && renderXray());
+            el.addEventListener('pause', () => mine() && renderXray());
+            el.addEventListener('ended', () => {
+                if (!mine()) return;
+                xr.ended = true; // stays here: no next song, no deck resumes
+                renderXray();
+            });
+            el.addEventListener('error', () => {
+                if (!mine() || !el.getAttribute('src')) return;
+                xr.failed = true;
+                renderXray();
+            });
+            xrayEl = el;
+            return el;
+        }
+
+        function xrayStart() {
+            const el = xrayPlayer(), token = xr.token;
+            if (xr.ended) {
+                el.currentTime = 0;
+                xr.ended = false;
+            }
+            const p = el.play();
+            if (p) p.catch(() => {
+                // Blocked or interrupted: the Play button stays as a working manual start.
+                if (token === xr.token) renderXray();
+            });
+            renderXray();
+        }
+
+        function xrayToggle() {
+            if (!xr.active) return;
+            if (xr.failed) return xrayRetry();
+            if (xrayEl.paused || xr.ended) xrayStart();
+            else xrayEl.pause();
+        }
+
+        function xrayRetry() {
+            const x = xrayFor(song);
+            if (!xr.active || !x) return;
+            xr.failed = false;
+            xr.ended = false;
+            xrayEl.src = x.src;
+            xrayStart();
+        }
+
+        // Opened from a click, so the first play happens inside the listener's gesture (iOS needs that).
+        function openXray(surface) {
+            if (xr.active || !song || loading || !xrayOffered(song)) return;
+            const x = xrayFor(song);
+            xr.token++;
+            Object.assign(xr, { active: true, songId: song.id, surface, ended: false, failed: false,
+                resumeKey: live && isPlaying(decks[live]) ? live : null });
+
+            // The clip takes the transport: both decks stop now, including one fading or about to start.
+            savePositions();
+            for (const d of Object.values(decks)) {
+                if (!d.el) continue;
+                d.el.pause();
+                d.pauseWhenSilent = false;
+                d.vol = d.volTarget;
+                applyVol(d);
+            }
+            savePositions();
+
+            const card = $('xrayCard');
+            if (surface === 'thanks') {
+                $('vote').appendChild(card);
+                $('voteThanks').hidden = true;
+            } else {
+                closeMenus();
+                $('xrayOverlay').appendChild(card);
+                $('xrayOverlay').classList.add('open');
+            }
+            $('xrayKicker').textContent = `${collection.name} · ${song.title}`;
+            $('xrayNote').textContent = typeof x.note === 'string' ? x.note : '';
+            $('xrayNote').hidden = !$('xrayNote').textContent.trim();
+            $('xrayDescText').textContent = x.description;
+            $('xrayDesc').open = false;
+            $('xrayError').innerHTML = '';
+            $('xraySeek').max = String(Math.round(x.durationSec * 10) / 10);
+            $('xraySeek').value = '0';
+            card.hidden = false;
+
+            const el = xrayPlayer();
+            el.src = x.src;
+            xrayStart();
+            $('xrayPlay').focus();
+            updateUI();
+        }
+
+        // Back, Escape or a move elsewhere. resume: restart the deck that was playing (same song only).
+        function closeXray({ resume = true, focus = true } = {}) {
+            if (!xr.active) return;
+            const surface = xr.surface, same = !!song && song.id === xr.songId, resumeKey = xr.resumeKey;
+            xr.active = false;
+            xr.token++;
+            const el = xrayEl;
+            el.pause();
+            el.removeAttribute('src');
+            el.load(); // release the clip
+            $('xrayCard').hidden = true;
+            $('xrayOverlay').classList.remove('open');
+            $('xrayError').innerHTML = '';
+            mediaKey = '';
+
+            if (surface === 'thanks' && $('vote').classList.contains('open')) $('voteThanks').hidden = false;
+            const reopenPicker = surface === 'picker' && same && focus;
+            if (reopenPicker) {
+                $('pickerPanel').classList.add('open');
+                $('rightCol').classList.add('open');
+                $('pickerToggle').setAttribute('aria-expanded', 'true');
+            }
+
+            // Fresh time baselines, so nothing from the clip's time reaches heard time or plays.
+            for (const d of Object.values(decks)) d.lastT = d.el ? d.el.currentTime : 0;
+            lastFrame = performance.now();
+            if (resume && same && resumeKey && decks[resumeKey].el && live === resumeKey) startDeck(decks[resumeKey]);
+            updateUI();
+
+            if (!focus) return;
+            if (surface === 'thanks' && !$('voteThanks').hidden) $('thanksXray').focus();
+            else if (reopenPicker) ($('pickerList').querySelector('[data-xray]') || $('pickerToggle')).focus();
+        }
+
+        function renderXrayTime() {
+            const el = xrayEl, x = xrayFor(song);
+            if (!el || !x) return;
+            const dur = isFinite(el.duration) && el.duration > 0 ? el.duration : x.durationSec;
+            const t = Math.min(el.currentTime || 0, dur);
+            const seek = $('xraySeek');
+            if (Math.abs(Number(seek.max) - dur) > 0.05) seek.max = String(Math.round(dur * 10) / 10);
+            if (document.activeElement !== seek || !seek.matches(':active')) seek.value = String(t);
+            seek.setAttribute('aria-valuetext', `${fmt(t)} of ${fmt(Math.round(dur))}`);
+            $('xrayTime').textContent = `${fmt(t)} / ${fmt(Math.round(dur))}`;
+        }
+
+        function renderXray() {
+            if (!xr.active) return;
+            const state = xr.failed ? 'play' : xr.ended ? 'replay' : xrayEl && !xrayEl.paused ? 'pause' : 'play';
+            const playFocused = document.activeElement === $('xrayPlay');
+            $('xrayPlayIcon').innerHTML = XRAY_ICONS[state];
+            $('xrayPlayLabel').textContent = xr.failed ? 'Retry' : { play: 'Play', pause: 'Pause', replay: 'Replay' }[state];
+            $('xrayPlay').hidden = xr.failed;
+            $('xraySeek').disabled = xr.failed;
+            if (xr.failed && !$('xrayError').innerHTML) {
+                $('xrayError').innerHTML = '<p>Couldn\u2019t load this clip.</p><button class="cta" type="button" data-xray-retry>Retry</button>';
+                if (playFocused) $('xrayError').querySelector('button').focus(); // the play button just hid
+            } else if (!xr.failed && $('xrayError').innerHTML) {
+                const retryFocused = $('xrayError').contains(document.activeElement);
+                $('xrayError').innerHTML = '';
+                if (retryFocused) $('xrayPlay').focus();
+            }
+            renderXrayTime();
+            updateMediaSession();
+        }
+
+        function initXray() {
+            $('thanksXray').addEventListener('click', () => openXray('thanks'));
+            $('xrayPlay').addEventListener('click', xrayToggle);
+            $('xrayBack').addEventListener('click', () => closeXray());
+            $('xrayError').addEventListener('click', (e) => {
+                if (e.target.closest('[data-xray-retry]')) xrayRetry();
+            });
+            $('xraySeek').addEventListener('input', (e) => {
+                if (!xr.active || !xrayEl) return;
+                xrayEl.currentTime = Number(e.target.value);
+                if (xr.ended && xrayEl.currentTime < xrayEl.duration - 0.2) xr.ended = false;
+                renderXray();
+            });
+            // A tap outside the card (on the dimmed room) closes the clip, like Back.
+            $('xrayOverlay').addEventListener('click', (e) => {
+                if (e.target === $('xrayOverlay')) closeXray();
+            });
+        }
+
+        // ---------------------------------------------------------------
         // Rendering
         // ---------------------------------------------------------------
 
@@ -3691,6 +4105,7 @@
             const on = live ? `<span class="ver">${isPlaying(decks[live]) ? 'Playing' : 'Paused on'} ${live}</span> · ` : '';
             $('pickerSub').innerHTML = `${on}Song ${songIdx + 1} of ${collection.songs.length}${soFar}${vote ? ` · voted ${esc(vote.choice)}` : ''}`;
             $('pickerList').innerHTML = `<div class="picker-mode">${modeSwitchHTML()}</div>` +
+                (xrayOffered(song) ? `<button class="xray-row" data-xray type="button">${xrayRowHTML(xrayFor(song))}</button>` : '') +
                 `<button class="share-link" data-share type="button">${$('shareSong').querySelector('svg').outerHTML}Share ${esc(collection.name)}</button>` +
                 collection.songs.map((s, i) => {
                     const v = voting && store.votes[s.id];
@@ -3733,6 +4148,15 @@
         function updateMediaSession() {
             const ms = navigator.mediaSession;
             if (!ms || !song || typeof MediaMetadata === 'undefined') return;
+            if (xr.active) {
+                // Lock-screen controls act on the clip while it is open.
+                if (mediaKey !== `xray|${song.id}`) {
+                    mediaKey = `xray|${song.id}`;
+                    ms.metadata = new MediaMetadata({ title: `${XRAY_HEAD} · ${song.title}`, artist: song.artist || 'KŮA', album: `AB/noCD · ${collection.name}` });
+                }
+                ms.playbackState = xrayEl && !xrayEl.paused ? 'playing' : 'paused';
+                return;
+            }
             const key = `${song.id}|${live || ''}`;
             if (key !== mediaKey) {
                 mediaKey = key;
@@ -3754,19 +4178,23 @@
                 try { ms.setActionHandler(action, fn); } catch (e) { /* action not supported here */ }
             };
             on('play', () => {
+                if (xr.active) return xrayEl.paused && xrayStart();
                 const k = live || 'A';
                 if (!isPlaying(decks[k])) pressDeck(k, { keepView: true });
             });
             on('pause', () => {
+                if (xr.active) return xrayEl.pause();
                 if (live && isPlaying(decks[live])) {
                     fadeOut(decks[live]);
                     updateUI();
                 }
             });
             on('nexttrack', () => {
+                if (xr.active) return; // no song changes from the lock screen while the clip is open
                 if (song && songIdx + 1 < collection.songs.length) selectSong(songIdx + 1, { autoplay: true, keepView: view === 'wide' });
             });
             on('previoustrack', () => {
+                if (xr.active) return;
                 if (song && songIdx > 0) selectSong(songIdx - 1, { autoplay: true, keepView: view === 'wide' });
             });
         }
@@ -3806,7 +4234,7 @@
                 const offscreen = view !== 'wide' && $('stage').clientWidth < $('stage').clientHeight;
                 hint = offscreen ? 'Psst – slide to Full view, then tap the circle to drum along' : 'Psst – tap the circle on the wall to drum along';
             }
-            if ($('vote').classList.contains('open')) hint = '';
+            if ($('vote').classList.contains('open') || xr.active) hint = '';
             if ($('hint').textContent !== hint) $('hint').textContent = hint;
         }
 
@@ -3855,7 +4283,7 @@
                 d.angle = (d.angle + d.speed * 200 * dt) % 360; // 33⅓ rpm = 200°/s
                 hw['rec' + d.key]?.setAttribute('transform', `rotate(${d.angle.toFixed(2)})`);
 
-                if (rolling && !d.pauseWhenSilent && !d.el.seeking && song) {
+                if (rolling && !d.pauseWhenSilent && !d.el.seeking && song && !xr.active) {
                     anyPlaying = true;
                     const h = store.heard[song.id] || (store.heard[song.id] = {});
                     h[d.version] = (h[d.version] || 0) + dt;
@@ -4178,6 +4606,7 @@
             });
             $('pickerList').addEventListener('click', (e) => {
                 if (e.target.closest('[data-share]')) return share('collection');
+                if (e.target.closest('[data-xray]')) return openXray('picker');
                 const b = e.target.closest('[data-s]');
                 if (b) goToSong(Number(b.dataset.s));
             });
@@ -4212,6 +4641,17 @@
             });
 
             document.addEventListener('keydown', (e) => {
+                if (xr.active) {
+                    // First Escape closes only the clip; room shortcuts stay off while it's open.
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        closeXray();
+                    } else if (e.key === ' ' && !e.target.closest('button, input, textarea, summary, [role=slider]')) {
+                        e.preventDefault();
+                        xrayToggle();
+                    }
+                    return;
+                }
                 if (e.target.closest('input, textarea')) return;
                 if (e.key === 'Escape') {
                     if ($('albums').classList.contains('open')) {
@@ -4232,6 +4672,7 @@
                 }
             });
 
+            initXray();
             initDrum();
             initRoomPicker();
             showRoomPicker();
@@ -4246,7 +4687,10 @@
                 }
             });
             window.addEventListener('resize', () => applyCamera(false));
-            window.addEventListener('pagehide', savePositions);
+            window.addEventListener('pagehide', () => {
+                closeXray({ resume: false, focus: false });
+                savePositions();
+            });
 
             if (new URLSearchParams(location.search).has('calibrate')) initCalibrate();
         }

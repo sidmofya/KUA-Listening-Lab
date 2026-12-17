@@ -158,6 +158,7 @@ function tallyPlays(keys) {
 
 async function removeSongFiles(song) {
     const jobs = [song.v1, song.v2].filter(Boolean).map((v) => deleteAudio(v.key));
+    jobs.push(deleteAudio(`${song.id}/xray`)); // every X-ray revision, including any left by a failed upload
     if (song.cover) jobs.push(store('covers').delete(song.cover.key));
     const votes = store('votes');
     const { blobs } = await votes.list({ prefix: `${song.id}/` });

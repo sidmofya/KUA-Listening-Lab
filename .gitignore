@@ -1,3 +1,7 @@
 node_modules/
 .netlify/
 .env
+
+# Artist audio stays out of Git (X-ray clips and test media are kept beside the repo)
+*.mp3
+*.wav

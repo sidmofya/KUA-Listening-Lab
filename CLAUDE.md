@@ -43,6 +43,7 @@ the Studio's choice.
 | `scripts/draft_skins.py` | Drafts skin renders with OpenAI from `docs/skin-prompts.md`. |
 | `netlify/lib/common.mjs` | Catalog storage and the public catalog shape. |
 | `netlify/functions/admin.mjs` | Studio API (sign-in, collections, songs, order, votes, play tallies). |
+| `netlify/functions/xray.mjs`, `netlify/lib/xray.mjs` | X-ray ("How this song began"): Studio publish/edit/remove of a song's optional clip, and the listener projection. See `docs/xray.md`. |
 | `netlify/functions/vote.mjs`, `play.mjs` | Listener votes, and play records (one blob per play in the `plays` store). |
 
 ## Common Tasks
@@ -52,6 +53,7 @@ the Studio's choice.
   `/?calibrate&skin=<id>` and paste any moved overlay positions into that entry's `overlays`.
 - **Local preview without the API**: serve `public/` and open `/?demo` (Vol. 02 uses a skin);
   `?skin=<id>` previews any room.
+- **Adding an X-ray to a song**: Sid does this in the Studio, with no code change (`docs/xray.md`). Locally: `node scripts/seed-local.mjs --xray <mp3> --song "Friend Zone"` against `npx netlify dev --offline`, then `npm test` and `node scripts/check-xray-room.mjs`.
 - **Full local stack**: `npm install`, put `STUDIO_PASSWORD` and `SESSION_SECRET` in `.env`,
   `npx netlify dev`.
 
