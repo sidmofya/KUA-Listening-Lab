@@ -1,8 +1,9 @@
 import { coverProvider } from '../lib/cover.mjs';
+import { BATCH, freshEmail, monthName, monthlyEmail, normaliseEmail, sendEmail, sendEmails } from '../lib/mail.mjs';
 import skinList from '../../public/skins.json' with { type: 'json' };
 import {
     ABOUT_KINDS, SONGS_PER_COLLECTION, checkPassword, clearCookie, deleteAudio, findCollection, isAdmin,
-    json, readCatalog, sessionCookie, slug, store, writeCatalog
+    isLive, json, mailReady, readCatalog, sessionCookie, slug, store, writeCatalog
 } from '../lib/common.mjs';
 
 // Studio API. Every route except login requires the session cookie.
@@ -22,7 +23,10 @@ export default async (req) => {
     const catalog = await readCatalog();
 
     if (route === 'catalog' && method === 'GET') {
-        return json({ ...catalog, coverAI: coverProvider(), songsPerCollection: SONGS_PER_COLLECTION });
+        return json({
+            ...catalog, coverAI: coverProvider(), songsPerCollection: SONGS_PER_COLLECTION,
+            mail: { ready: mailReady(), dryRun: !!process.env.MAIL_DRY_RUN, testTo: process.env.UPDATES_TEST_TO || '' }
+        });
     }
 
     // Every vote, for the Results view and CSV export.
@@ -128,8 +132,178 @@ export default async (req) => {
         return json({ ok: true });
     }
 
+    // ---------------------------------------------------------------
+    // Listener updates (see netlify/lib/mail.mjs)
+    // ---------------------------------------------------------------
+
+    // Everyone who signed up, for the counts and the CSV.
+    if (route === 'subscribers' && method === 'GET') {
+        return json({ subscribers: await loadSubscribers() });
+    }
+
+    // Every send so far, newest first, without the recipient lists.
+    if (route === 'sends' && method === 'GET') {
+        const sends = store('sends');
+        const { blobs } = await sends.list();
+        const jobs = (await Promise.all(blobs.map((b) => sends.get(b.key, { type: 'json' })))).filter(Boolean);
+        return json({ sends: jobs.map(summary).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) });
+    }
+
+    // Songs that were out before updates existed: { songIds: [...] } leave the Freshly baked queue.
+    if (route === 'announce/skip' && method === 'POST') {
+        const ids = new Set(Array.isArray(body.songIds) ? body.songIds : []);
+        for (const c of catalog.collections) {
+            for (const s of Object.values(c.songs)) if (ids.has(s.id) && !s.announcedAt) s.announceSkipped = true;
+        }
+        await writeCatalog(catalog);
+        return json({ ok: true });
+    }
+
+    // The email as subscribers will see it: { kind: 'fresh', songId } or { kind: 'monthly', subject, news, songIds }
+    if (route === 'send/preview' && method === 'POST') {
+        const spec = sendSpec(catalog, body);
+        if (spec.error) return json({ error: spec.error }, 400);
+        const m = render(catalog, spec, 'email/preview', 'you@example.com');
+        return json({ subject: m.subject, html: m.html, text: m.text });
+    }
+
+    // One copy to Sid: same body plus { to }
+    if (route === 'send/test' && method === 'POST') {
+        const spec = sendSpec(catalog, body);
+        if (spec.error) return json({ error: spec.error }, 400);
+        const to = normaliseEmail(body.to || process.env.UPDATES_TEST_TO);
+        if (!to) return json({ error: 'Enter the address to send the test to' }, 400);
+        if (!mailReady()) return json({ error: 'Email isn’t set up: add RESEND_API_KEY and UPDATES_FROM in Netlify' }, 503);
+        const m = render(catalog, spec, 'email/test', to);
+        await sendEmail({ ...m, subject: `[Test] ${m.subject}` });
+        return json({ ok: true, to });
+    }
+
+    // Start a send to every active email subscriber on the list. Returns { send } to drive with send/next.
+    if (route === 'send' && method === 'POST') {
+        if (!mailReady()) return json({ error: 'Email isn’t set up: add RESEND_API_KEY and UPDATES_FROM in Netlify' }, 503);
+        const sends = store('sends');
+        // { resume: id } carries on a send that stopped part-way, with what it started with.
+        if (body.resume) {
+            const job = await sends.get(String(body.resume), { type: 'json' });
+            return job ? json({ send: summary(job) }) : json({ error: 'Unknown send' }, 404);
+        }
+        const spec = sendSpec(catalog, body);
+        if (spec.error) return json({ error: spec.error }, 400);
+        if (spec.kind === 'fresh') {
+            const song = findSong(catalog, spec.songId);
+            if (song.announcedAt) return json({ error: `${song.title} already went out` }, 409);
+            // A send for this song that stopped part-way carries on rather than starting again.
+            const { blobs } = await sends.list({ prefix: 'fresh-' });
+            const jobs = await Promise.all(blobs.map((b) => sends.get(b.key, { type: 'json' })));
+            const open = jobs.find((j) => j && j.songId === spec.songId && !j.finishedAt);
+            if (open) return json({ send: summary(open) });
+        }
+        const recipients = (await loadSubscribers())
+            .filter((s) => s.channel === 'email' && s.status === 'active' && s.lists.includes(spec.kind))
+            .map((s) => [s.key, s.contact]);
+        const createdAt = new Date().toISOString();
+        const job = { id: `${spec.kind}-${Date.now().toString(36)}`, ...spec, month: spec.month || monthName(), recipients, batchesSent: 0, createdAt };
+        await sends.setJSON(job.id, job);
+        return json({ send: summary(job) });
+    }
+
+    // Send the next batch of a send: { id }. The Studio calls this until done, so no call runs long.
+    if (route === 'send/next' && method === 'POST') {
+        const sends = store('sends');
+        const job = await sends.get(String(body.id || ''), { type: 'json' });
+        if (!job) return json({ error: 'Unknown send' }, 404);
+        if (!job.finishedAt) {
+            const start = job.batchesSent * BATCH;
+            const batch = job.recipients.slice(start, start + BATCH);
+            if (batch.length) {
+                const messages = batch.map(([key, to]) => render(catalog, job, key, to));
+                await sendEmails(messages, `${job.id}-${job.batchesSent}`);
+                job.batchesSent++;
+            }
+            if (job.batchesSent * BATCH >= job.recipients.length) {
+                job.finishedAt = new Date().toISOString();
+                if (job.kind === 'fresh') {
+                    const song = findSong(catalog, job.songId);
+                    if (song) {
+                        song.announcedAt = job.finishedAt;
+                        await writeCatalog(catalog);
+                    }
+                }
+            }
+            await sends.setJSON(job.id, job);
+        }
+        return json({ send: summary(job) });
+    }
+
     return json({ error: 'Not found' }, 404);
 };
+
+// ---------------------------------------------------------------
+// Listener updates helpers
+// ---------------------------------------------------------------
+
+async function loadSubscribers() {
+    const subs = store('subscribers');
+    const { blobs } = await subs.list();
+    const out = [];
+    // In groups, so a long list doesn't open hundreds of requests at once.
+    for (let i = 0; i < blobs.length; i += 50) {
+        const group = await Promise.all(blobs.slice(i, i + 50).map(async (b) => {
+            const s = await subs.get(b.key, { type: 'json' });
+            return s && { key: b.key, ...s };
+        }));
+        out.push(...group.filter(Boolean));
+    }
+    return out;
+}
+
+function findSong(catalog, songId) {
+    for (const c of catalog.collections) if (c.songs[songId]) return c.songs[songId];
+    return null;
+}
+
+function collectionOf(catalog, songId) {
+    return catalog.collections.find((c) => c.songs[songId]);
+}
+
+// Checks a send request and keeps only what the email needs.
+function sendSpec(catalog, b) {
+    if (b.kind === 'fresh') {
+        const song = findSong(catalog, b.songId);
+        if (!song || !isLive(song)) return { error: 'Pick a live song' };
+        return { kind: 'fresh', songId: song.id };
+    }
+    if (b.kind === 'monthly') {
+        const subject = String(b.subject || '').trim().slice(0, 140);
+        const news = String(b.news || '').trim().slice(0, 20000);
+        const songIds = (Array.isArray(b.songIds) ? b.songIds : []).filter((id) => {
+            const s = findSong(catalog, id);
+            return s && isLive(s);
+        });
+        if (!subject) return { error: 'Give the monthly update a subject' };
+        if (!news && !songIds.length) return { error: 'Write some news or pick at least one song' };
+        return { kind: 'monthly', subject, news, songIds, month: monthName() };
+    }
+    return { error: 'Unknown kind of update' };
+}
+
+function render(catalog, spec, key, to) {
+    if (spec.kind === 'fresh') {
+        return freshEmail({ key, to, collection: collectionOf(catalog, spec.songId), song: findSong(catalog, spec.songId) });
+    }
+    // Songs removed since the send started drop out of later batches.
+    const songs = spec.songIds.map((id) => ({ collection: collectionOf(catalog, id), song: findSong(catalog, id) })).filter((x) => x.song);
+    return monthlyEmail({ key, to, subject: spec.subject, news: spec.news, songs, month: spec.month || monthName() });
+}
+
+function summary(job) {
+    const total = job.recipients.length;
+    return {
+        id: job.id, kind: job.kind, songId: job.songId, subject: job.subject, songIds: job.songIds,
+        total, sent: Math.min(total, job.batchesSent * BATCH), createdAt: job.createdAt, finishedAt: job.finishedAt || null
+    };
+}
 
 const SKIN_IDS = new Set(skinList.skins.map((s) => s.id));
 
