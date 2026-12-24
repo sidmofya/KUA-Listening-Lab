@@ -40,8 +40,9 @@ export default async (req) => {
         return json(tallyPlays(blobs.map((b) => b.key)));
     }
 
-    // Create or update a collection: { id, name?, theme?, artist?, skin? }
+    // Create or update a collection: { id, name?, theme?, artist?, skin?, listenOnly? }
     // skin is a room id from public/skins.json; 'default' clears it.
+    // listenOnly: true makes it a Nostalgic collection: version A only, no voting.
     if (route === 'collection' && method === 'POST') {
         const id = slug(body.id);
         if (!id) return json({ error: 'Collection id required' }, 400);
@@ -58,6 +59,8 @@ export default async (req) => {
             if (body.skin === 'default') delete c.skin;
             else c.skin = body.skin;
         }
+        if (body.listenOnly === true) c.listenOnly = true;
+        else if (body.listenOnly === false) delete c.listenOnly;
         await writeCatalog(catalog);
         return json({ collection: c });
     }

@@ -85,11 +85,13 @@ export function findCollection(catalog, id) {
     return catalog.collections.find((c) => c.id === id);
 }
 
-export function isLive(song) {
-    return !!(song.v1 && song.v2);
+// A song is live once it has both versions, or just version A in a Nostalgic (listen-only) collection.
+export function isLive(song, collection) {
+    return !!(song.v1 && (song.v2 || collection.listenOnly));
 }
 
 // The listener-facing view: live songs only, in the curated order.
+// Nostalgic (listen-only) collections send version A alone, even if a B file is already stored.
 export function publicCatalog(catalog) {
     return {
         updatedAt: catalog.updatedAt,
@@ -98,10 +100,11 @@ export function publicCatalog(catalog) {
                 id: c.id,
                 name: c.name,
                 skin: c.skin || 'default',
+                ...(c.listenOnly ? { listenOnly: true } : {}),
                 total: SONGS_PER_COLLECTION,
                 songs: c.order
                     .map((id) => c.songs[id])
-                    .filter((s) => s && isLive(s))
+                    .filter((s) => s && isLive(s, c))
                     .map((s) => ({
                         id: s.id,
                         title: s.title,
@@ -109,12 +112,12 @@ export function publicCatalog(catalog) {
                         about: { kind: s.aboutKind || 'lyrics', text: s.lyrics || '' },
                         cover: s.cover ? `/api/cover/${s.cover.key}` : null,
                         v1: `/api/audio/${s.v1.key}`,
-                        v2: `/api/audio/${s.v2.key}`,
-                        revs: { v1: s.v1.rev, v2: s.v2.rev },
+                        v2: c.listenOnly ? null : `/api/audio/${s.v2.key}`,
+                        revs: { v1: s.v1.rev, v2: c.listenOnly ? null : s.v2.rev },
                         // Timed lyrics per version, or null; the URL changes whenever they're saved.
                         captions: s.captions ? {
                             v1: s.captions.v1 ? `/api/captions/${encodeURIComponent(s.id)}/v1?r=${s.captions.v1.rev}` : null,
-                            v2: s.captions.v2 ? `/api/captions/${encodeURIComponent(s.id)}/v2?r=${s.captions.v2.rev}` : null
+                            v2: s.captions.v2 && !c.listenOnly ? `/api/captions/${encodeURIComponent(s.id)}/v2?r=${s.captions.v2.rev}` : null
                         } : null
                     }))
             }))
