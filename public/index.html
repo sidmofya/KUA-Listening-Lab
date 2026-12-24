@@ -1078,7 +1078,84 @@
             display: none;
         }
 
+        /* Nostalgic (listen-only) collections: one record, no A/B slider, and a tag wherever they appear */
+        body.one-deck .xfader,
+        body.one-deck .rec-b {
+            display: none;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 6px 2px;
+            font-family: var(--mono);
+            font-size: 9.5px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            line-height: 1.2;
+            text-transform: uppercase;
+            white-space: nowrap;
+            background: var(--copper-lt);
+            color: #111;
+        }
+
+        /* The tag sits on its own line and may run under the arrow, so it fits the narrow phone panel. */
+        .panel-name {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .panel-head .chev {
+            flex: none;
+            align-self: flex-start;
+            margin-top: 3px;
+        }
+
+        .panel-head .tag {
+            display: block;
+            width: max-content;
+            margin-top: 6px;
+        }
+
+        .sleeve-art .tag {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+        }
+
+        .sleeves-head {
+            grid-column: 1 / -1;
+            padding-top: 18px;
+            border-top: 1px solid var(--line-soft);
+        }
+
+        .sleeves-head h2 {
+            font-size: 24px;
+        }
+
+        .sleeves-head .mode-note {
+            margin-top: 6px;
+        }
+
+        .sleeves-head:first-child {
+            padding-top: 0;
+            border-top: 0;
+        }
+
+        .picker-mode .mode-note {
+            font-family: var(--mono);
+            font-size: 11px;
+            line-height: 1.5;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+        }
+
         @media (max-width: 760px) {
+            .panel-head .tag {
+                padding: 3px 4px 2px;
+                font-size: 9px;
+                letter-spacing: 0.02em;
+            }
+
             .albums-card h1 {
                 font-size: 34px;
             }
@@ -1495,7 +1572,7 @@
         <div class="right-col" id="rightCol">
         <section class="panel panel-right" id="pickerPanel">
             <button class="panel-head" id="pickerToggle" aria-expanded="false" aria-controls="pickerList">
-                <span id="pickerName">Collection</span>
+                <span class="panel-name"><span id="pickerName">Collection</span><span class="tag" id="pickerTag" hidden>Nostalgic · listen only</span></span>
                 <svg class="chev" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="#fff" stroke-width="1.3"/></svg>
             </button>
             <div class="panel-song">
@@ -1562,6 +1639,7 @@
             <form class="card" id="welcomeForm" autocomplete="on">
                 <div class="kicker">KŮA Listening Lab</div>
                 <div class="sent" id="welcomeSent"></div>
+                <div class="sent" id="welcomeKind"></div>
                 <h1 style="margin-top:8px">AB/<em>no</em>CD</h1>
                 <p>Every song here comes in two versions. Switch between A and B as often as you like – each one picks up where you left it. When you know which you like better, hit <b>Vote A or B</b>. Your vote helps us know what kind of music to make more of.</p>
                 <button class="cta" type="submit" id="enterPlay">Enter the room</button>
@@ -1658,6 +1736,7 @@
         // Collections come from /api/catalog, which the Studio (/studio) fills.
         // Each holds up to 10 songs with two versions (v1 = file A, v2 = file B);
         // listeners hear them in a random A/B order, fixed per listener.
+        // Nostalgic collections (listenOnly: true) have version A only and no voting.
         // The demo collections below play when the catalog is empty, unreachable or ?demo is set;
         // they synthesise their audio in the browser and never post votes.
         const DEMO_TITLES = [
@@ -1682,9 +1761,15 @@
             return { id, name, demo: true, skin, songs };
         }
 
+        function demoNostalgic(id, name, offset, skin) {
+            const c = demoCollection(id, name, offset, skin);
+            return { ...c, listenOnly: true, songs: c.songs.slice(0, 5).map((s) => ({ ...s, v2: null })) };
+        }
+
         const DEMO_COLLECTIONS = [
             demoCollection('vol01', 'Vol. 01', 0),
-            demoCollection('vol02', 'Vol. 02', 10, 'rhythmic-ridge')
+            demoCollection('vol02', 'Vol. 02', 10, 'rhythmic-ridge'),
+            demoNostalgic('vol03', 'Vol. 03', 20)
         ];
 
         let COLLECTIONS = DEMO_COLLECTIONS;
@@ -2279,7 +2364,7 @@
                     <radialGradient id="ledGlow"><stop offset="0" stop-color="#ff4a3a" stop-opacity=".8"/><stop offset="1" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient>
                 </defs>
                 ${record('recA', o.recA)}
-                ${record('recB', o.recB)}
+                <g class="rec-b">${record('recB', o.recB)}</g>
                 ${needle('needleL', o.meterL)}
                 ${needle('needleR', o.meterR)}
                 <g id="led" opacity=".2">
@@ -2356,7 +2441,7 @@
                     </filter>
                 </defs>
                 ${record('recA', o.recA)}
-                ${record('recB', o.recB)}
+                <g class="rec-b">${record('recB', o.recB)}</g>
                 ${needle('needleL', o.meterL)}
                 ${needle('needleR', o.meterR)}
                 <g id="led" opacity=".2" filter="url(#pencil)">
@@ -2535,7 +2620,7 @@
         // The turntable under each record: tapping it plays that version.
         function recordTarget(e) {
             const { x, y } = scenePoint(e);
-            for (const key of ['A', 'B']) {
+            for (const key of oneDeck() ? ['A'] : ['A', 'B']) {
                 const p = CONFIG.overlays[`rec${key}`];
                 if (Math.abs(x - p.x) <= p.r * 1.3 && y >= p.y - p.r * 0.45 && y <= p.y + p.r * 0.5) return key;
             }
@@ -2940,7 +3025,7 @@
                     el.src = m.url;
                     el.load();
                 } else {
-                    toast(`Couldn't load version ${d.key}.`);
+                    toast(oneDeck() ? `Couldn't load this song.` : `Couldn't load version ${d.key}.`);
                 }
             });
             el.addEventListener('loadedmetadata', () => {
@@ -3095,6 +3180,7 @@
         // auto: a switch made by continuous play, not counted as the listener's.
         function pressDeck(key, { keepView = false, auto = false } = {}) {
             if (!song || loading || !decks[key].el) return;
+            if (oneDeck()) keepView = true; // no slider to come back with, so the room stays in the full view
             audioCtx();
             closeMenus();
             if (!auto) listenKey = key;
@@ -3227,7 +3313,8 @@
         // deck it stays there, so skipping songs on B doesn't zoom out and back in.
         async function selectSong(idx, { autoplay = false, keepView = false } = {}) {
             const token = ++loadToken;
-            const autoKey = autoplay === 'B' ? 'B' : 'A';
+            const solo = oneDeck();
+            const autoKey = autoplay === 'B' && !solo ? 'B' : 'A';
             endedVersions = new Set();
             savePositions();
             Object.values(decks).forEach(disposeDeck);
@@ -3236,20 +3323,21 @@
             playedNow = {};
             updateAddress();
             live = null;
-            if (!(autoplay && view === autoKey)) view = 'wide';
+            if (solo || !(autoplay && view === autoKey)) view = 'wide';
             loading = true;
             applyCamera();
             closeMenus();
             updateUI();
 
-            const flip = flipFor(song.id);
-            const versions = { A: flip ? 'v2' : 'v1', B: flip ? 'v1' : 'v2' };
+            // Which version each deck plays. Nostalgic collections have version A alone, on deck A.
+            const flip = !solo && flipFor(song.id);
+            const versions = solo ? { A: 'v1' } : { A: flip ? 'v2' : 'v1', B: flip ? 'v1' : 'v2' };
+            const keys = Object.keys(versions);
             try {
-                const urls = await Promise.all(['A', 'B'].map((k) => resolveUrl(song[versions[k]])));
+                const urls = await Promise.all(keys.map((k) => resolveUrl(song[versions[k]])));
                 if (token !== loadToken) return;
-                attachDeck(decks.A, urls[0], versions.A, song.id, song.revs?.[versions.A]);
-                attachDeck(decks.B, urls[1], versions.B, song.id, song.revs?.[versions.B]);
-                for (const d of [decks.A, decks.B]) loadDeckCaptions(d, song.captions?.[d.version], token);
+                keys.forEach((k, i) => attachDeck(decks[k], urls[i], versions[k], song.id, song.revs?.[versions[k]]));
+                for (const k of keys) loadDeckCaptions(decks[k], song.captions?.[versions[k]], token);
             } catch (e) {
                 if (token === loadToken) toast('Could not load this song.');
             }
@@ -3327,6 +3415,7 @@
         // written into the text (not passed separately as url, which some apps append to the text).
         // The link carries no A/B order, so each recipient gets their own blind assignment.
         const SONG_INVITE = 'I made two versions of this song. Which one would you keep?';
+        const NOSTALGIC_INVITE = 'I made this song. Have a listen.';
 
         async function share(kind) {
             if (!collection) return;
@@ -3334,7 +3423,8 @@
             const url = linkFor(collection, s);
             const title = `${s ? s.title : collection.name} – AB/noCD`;
             const message = s
-                ? `${SONG_INVITE}\n${url}`
+                ? `${oneDeck() ? NOSTALGIC_INVITE : SONG_INVITE}\n${url}`
+                : oneDeck() ? `${collection.name} by KŮA, a Nostalgic collection. Press play and let it run.\n${url}`
                 : `${collection.name} by KŮA: two versions of every song. You pick.\n${url}`;
             if (navigator.share && matchMedia('(pointer: coarse)').matches) {
                 try {
@@ -3352,6 +3442,11 @@
 
         function votedCount(c) {
             return c.songs.filter((s) => store.votes[s.id]).length;
+        }
+
+        // Nostalgic collections take no votes, so they never count as unfinished.
+        function needsVotes(c) {
+            return !c.listenOnly && votedCount(c) < c.songs.length;
         }
 
         // ---------------------------------------------------------------
@@ -3517,7 +3612,7 @@
         }
 
         function showDone() {
-            const nextIdx = COLLECTIONS.findIndex((c) => votedCount(c) < c.songs.length);
+            const nextIdx = COLLECTIONS.findIndex(needsVotes);
             const more = collection.total > collection.songs.length ? ` More songs are on the way – check back soon.` : '';
             $('doneText').textContent = `You've voted on all ${collection.songs.length} songs in ${collection.name}. Your votes help us know what kind of music to make more of.${more}`;
             $('doneNext').hidden = nextIdx === -1;
@@ -3533,9 +3628,22 @@
         // listenKey is the deck it plays: A, unless the listener picks B.
         let listenKey = 'A';
 
-        function listening() {
-            return store.mode === 'listen';
+        // Nostalgic collections always play this way, whatever the listener chose.
+        function listening(c = collection) {
+            return store.mode === 'listen' || oneDeck(c);
         }
+
+        // A Nostalgic (listen-only) collection: one version per song, on deck A, always in the full view.
+        function oneDeck(c = collection) {
+            return !!c?.listenOnly;
+        }
+
+        // The deck a collection's music starts on.
+        function startKey(c) {
+            return listening(c) && !oneDeck(c) ? listenKey : 'A';
+        }
+
+        const NOSTALGIC_NOTE = 'Listen only: one version of each song, played straight through.';
 
         const MODE_NOTES = {
             vote: 'Hear both versions of each song side by side, then vote for the one you prefer.',
@@ -3569,19 +3677,27 @@
         function renderAlbums() {
             $('albums').querySelector('[data-mode-switch]').outerHTML = modeSwitchHTML().replace('class="mode-switch"', 'class="mode-switch" data-mode-switch');
             $('modeNote').textContent = MODE_NOTES[store.mode] || MODE_NOTES.vote;
-            const voting = !listening();
-            $('sleeves').innerHTML = COLLECTIONS.map((c, ci) => {
+            // With nothing to compare, there's no choice to offer.
+            const choice = COLLECTIONS.some((c) => !c.listenOnly);
+            $('albums').querySelector('[data-mode-switch]').hidden = $('modeNote').hidden = !choice;
+            const sleeve = (c, ci) => {
                 const four = c.songs.length >= 4 ? c.songs.slice(0, 4) : c.songs.slice(0, 1);
                 const tiles = four.map((s) => `<i style="${esc(coverStyle(s, c.songs.indexOf(s) + ci * 10))}"></i>`).join('');
                 const n = c.songs.length;
-                const sub = `${n} song${n === 1 ? '' : 's'}${voting ? ` · voted ${votedCount(c)}/${n}` : ''}`;
+                const sub = `${n} song${n === 1 ? '' : 's'}${c.listenOnly ? ' · listen only' : listening(c) ? '' : ` · voted ${votedCount(c)}/${n}`}`;
                 const label = (SKINS.get(c.skin) || SKINS.get('default'))?.accent || '#b87333';
-                return `<button type="button" class="sleeve" data-album="${ci}" aria-label="${esc(c.name)}, ${sub}${c === collection ? ', playing now' : ''}">
-                    <span class="sleeve-art"><span class="disc" style="--label:${esc(label)}"></span><span class="mosaic${four.length === 1 ? ' one' : ''}">${tiles}</span></span>
+                return `<button type="button" class="sleeve" data-album="${ci}" aria-label="${esc(c.name)}, ${c.listenOnly ? 'Nostalgic collection, ' : ''}${sub}${c === collection ? ', playing now' : ''}">
+                    <span class="sleeve-art"><span class="disc" style="--label:${esc(label)}"></span><span class="mosaic${four.length === 1 ? ' one' : ''}">${tiles}</span>${c.listenOnly ? '<span class="tag">Nostalgic</span>' : ''}</span>
                     <span class="sleeve-name">${esc(c.name)}</span>
                     <span class="sleeve-sub">${c === collection ? 'Playing now · ' : ''}${sub}</span>
                 </button>`;
-            }).join('');
+            };
+            // Nostalgic collections follow the others, under their own heading.
+            const pick = (nostalgic) => COLLECTIONS.map((c, ci) => (!!c.listenOnly === nostalgic ? sleeve(c, ci) : '')).join('');
+            const nostalgic = pick(true);
+            $('sleeves').innerHTML = pick(false) + (nostalgic
+                ? `<div class="sleeves-head"><h2>Nostalgic collections</h2><p class="mode-note">${NOSTALGIC_NOTE}</p></div>${nostalgic}`
+                : '');
         }
 
         function openAlbums() {
@@ -3605,10 +3721,10 @@
             flushOutbox();
             flushPlays();
             if (song && COLLECTIONS[ci] === collection) {
-                if (!(live && isPlaying(decks[live]))) pressDeck(listening() ? listenKey : 'A', { keepView: true });
+                if (!(live && isPlaying(decks[live]))) pressDeck(startKey(collection), { keepView: true });
                 return;
             }
-            selectCollection(ci, { autoplay: listening() ? listenKey : 'A', keepView: true });
+            selectCollection(ci, { autoplay: startKey(COLLECTIONS[ci]), keepView: true });
         }
 
         // ---------------------------------------------------------------
@@ -3672,8 +3788,9 @@
         const ICON_PAUSE = '<path d="M3 1.5h2v9H3zM7 1.5h2v9H7z" fill="#fff"/>';
 
         function updateUI() {
-            const voting = !listening();
+            const voting = !listening(), solo = oneDeck();
             document.body.classList.toggle('listen-mode', !voting);
+            document.body.classList.toggle('one-deck', solo);
             if (collection) syncSkin(collection);
             if (!song) return;
             syncDrumArt();
@@ -3683,14 +3800,15 @@
             const vote = voting ? store.votes[song.id] : null;
 
             $('pickerName').textContent = collection.name;
+            $('pickerTag').hidden = !solo;
             $('pickerCover').setAttribute('style', cover);
             $('pickerCover').textContent = song.cover ? '' : num;
             $('pickerTitle').textContent = song.title;
             const soFar = collection.total > collection.songs.length ? ' · more coming' : '';
             // Which version is on, first so it survives truncation on narrow screens.
-            const on = live ? `<span class="ver">${isPlaying(decks[live]) ? 'Playing' : 'Paused on'} ${live}</span> · ` : '';
+            const on = live ? `<span class="ver">${isPlaying(decks[live]) ? 'Playing' : solo ? 'Paused' : 'Paused on'}${solo ? '' : ` ${live}`}</span> · ` : '';
             $('pickerSub').innerHTML = `${on}Song ${songIdx + 1} of ${collection.songs.length}${soFar}${vote ? ` · voted ${esc(vote.choice)}` : ''}`;
-            $('pickerList').innerHTML = `<div class="picker-mode">${modeSwitchHTML()}</div>` +
+            $('pickerList').innerHTML = `<div class="picker-mode">${solo ? `<p class="mode-note">${NOSTALGIC_NOTE}</p>` : modeSwitchHTML()}</div>` +
                 `<button class="share-link" data-share type="button">${$('shareSong').querySelector('svg').outerHTML}Share ${esc(collection.name)}</button>` +
                 collection.songs.map((s, i) => {
                     const v = voting && store.votes[s.id];
@@ -3702,7 +3820,7 @@
 
             const key = playKey(), playing = isPlaying(decks[key]);
             $('barPlay').classList.toggle('active', playing);
-            $('barPlay').setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} version ${key}`);
+            $('barPlay').setAttribute('aria-label', `${playing ? 'Pause' : 'Play'}${solo ? '' : ` version ${key}`}`);
             $('playLabel').textContent = playing ? 'Pause' : 'Play';
             $('statePlay').innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
 
@@ -3739,7 +3857,7 @@
                 const art = [song.cover, currentSkin.image].filter(Boolean).map((src) => ({ src: new URL(src, location.href).href, sizes: '1024x1024', type: 'image/jpeg' }));
                 ms.metadata = new MediaMetadata({
                     title: song.title,
-                    artist: `${song.artist || 'KŮA'}${live ? ` · version ${live}` : ''}`,
+                    artist: `${song.artist || 'KŮA'}${live && !oneDeck() ? ` · version ${live}` : ''}`,
                     album: `AB/noCD · ${collection.name}`,
                     artwork: art
                 });
@@ -4110,9 +4228,9 @@
             const route = parseRoute();
             // The song the welcome button starts: the linked one, else the first without a vote.
             const pick = (() => {
-                const ci = route && route.ci !== -1 ? route.ci : Math.max(0, COLLECTIONS.findIndex((c) => votedCount(c) < c.songs.length));
+                const ci = route && route.ci !== -1 ? route.ci : Math.max(0, COLLECTIONS.findIndex(needsVotes));
                 const songs = COLLECTIONS[ci].songs;
-                const si = route && route.si !== -1 ? route.si : Math.max(0, songs.findIndex((s) => !store.votes[s.id]));
+                const si = route && route.si !== -1 ? route.si : COLLECTIONS[ci].listenOnly ? 0 : Math.max(0, songs.findIndex((s) => !store.votes[s.id]));
                 return { ci, si };
             })();
             // The main page opens on the album menu; a shared link goes straight to its song.
@@ -4126,6 +4244,7 @@
             if (route && route.ci !== -1) {
                 const c = COLLECTIONS[route.ci];
                 $('welcomeSent').textContent = route.si !== -1 ? `You've been sent “${c.songs[route.si].title}”` : `You've been sent ${c.name}`;
+                if (c.listenOnly) $('welcomeKind').textContent = 'A Nostalgic collection: listen only, one version of each song.';
             }
 
             // One tap opens the room and starts A in the full view, with both records in reach.

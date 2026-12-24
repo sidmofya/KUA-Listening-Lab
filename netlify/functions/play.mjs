@@ -13,8 +13,9 @@ export default async (req) => {
     }
 
     const catalog = await readCatalog();
-    const song = findCollection(catalog, p.collection)?.songs[p.songId];
-    if (!song || !isLive(song)) return json({ error: 'Unknown song' }, 404);
+    const collection = findCollection(catalog, p.collection);
+    const song = collection?.songs[p.songId];
+    if (!song || !isLive(song, collection) || !song[p.version]) return json({ error: 'Unknown song' }, 404);
 
     const now = new Date();
     const stamp = `${now.getTime()}.${Math.random().toString(36).slice(2, 7)}`; // unique even within one millisecond

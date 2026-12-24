@@ -7,6 +7,7 @@ Listeners hear two versions of each song on a two-deck hi-fi and vote for the on
 - **Two ways to listen**, switched on the album menu or at the top of the song picker's list, and remembered by the browser:
   - **Compare & vote** (default): everything below – A and B side by side, then a vote.
   - **Just listen:** the collection plays straight through, one version per song. The vote button, vote marks and counts are hidden, the camera stays in the full view, and each song plays on deck A unless the listener taps record B (or moves the slider), after which songs play on B. It starts at song 1, and the last song reopens the album menu. The blind A/B order is the same as in Compare & vote.
+- **Nostalgic (listen-only) collections:** collections with one version per song and no voting, set in the Studio. They follow the others in the album menu under their own **Nostalgic collections** heading, with a **NOSTALGIC** tag on each sleeve; the song picker shows **NOSTALGIC · LISTEN ONLY**, and a shared link says so on the welcome card. Inside one, record B, the A/B slider, the vote button and the Compare / Just listen switch are hidden, the camera stays in the full view, and the songs play straight through on the left deck. The listener's own Compare / Just listen choice is kept for the other collections. Shares go out as “I made this song. Have a listen.”
 - **Records:** tapping either turntable plays that version (it resumes where the listener left it). In the full view the camera stays put; from the other deck's close-up it follows the music.
 - **Play / Pause** (bottom left) plays or pauses the version the slider is on, with its progress and time. The first press starts A and moves to its deck. Space does the same.
 - **Vote A or B** (hanging just beneath the song picker, top right; it moves down with the picker when its song list opens) pulls back to the wide shot and opens the vote (A or B, plus an optional note). It unlocks after 15 seconds of each version.
@@ -32,7 +33,13 @@ Listeners hear two versions of each song on a two-deck hi-fi and vote for the on
    Lyrics files attach to the song whose title matches their name (or pick the song for them). Problems – no collection, no title, two files as the same version of a song – are highlighted and hold the upload until fixed.
 3. Below the sorter, each song shows what will happen (new, replaces a version, goes live once the other version arrives) and an **About** box for pasting lyrics (or a story or notes). Lyrics are what captions use; About texts aren't shown to listeners otherwise, and they shape each song's cover.
 4. Click **Upload**. The first time a collection appears, the Studio asks for its display name and **art theme**; every cover in that collection is generated from the theme plus each song's title and About text (version notes are left out). Files are stored under the standard name `[collection]_[title]_[A|B].[ext]` whatever they were called.
-5. A song goes live as soon as both A and B are uploaded, and gets a cover at that point. Upload B later and it goes live then.
+5. A song goes live as soon as both A and B are uploaded, and gets a cover at that point. Upload B later and it goes live then. In a Nostalgic collection, version A is enough.
+
+### Nostalgic (listen-only) collections
+
+Studio → the collection → **Listening** → **Nostalgic (listen-only)**, then **Save** (or choose it when the Studio asks for a new collection's art theme). Every song with an A file goes live at once; songs without a cover get one, and the Studio offers to make missing captions.
+
+To open voting later, upload the B files whenever they're ready: they are stored, listeners keep hearing A, and the card counts how many songs have a B. Then set **Listening** back to **Compare & vote**. Songs still without a B leave the room until theirs arrives; the Studio warns you first. Votes from before a switch are kept.
 
 ### Captions (timed lyrics)
 
@@ -79,7 +86,7 @@ Environment variables (Site configuration → Environment variables):
 | `OPENAI_API_KEY` | OpenAI key for AI covers (needs credits and a verified organization) and caption Generate (optional) |
 | `GEMINI_API_KEY` | Google AI Studio key for AI covers, used when there is no OpenAI key (optional; needs billing) |
 
-Local development: `npm install`, put the variables in a `.env` file, then `npm run dev` (Netlify Dev emulates the functions and Blobs at http://localhost:8888). Without the API, e.g. on a plain static server, the listening room falls back to two demo collections whose audio is synthesised in the browser; `?demo` forces them.
+Local development: `npm install`, put the variables in a `.env` file, then `npm run dev` (Netlify Dev emulates the functions and Blobs at http://localhost:8888). Without the API, e.g. on a plain static server, the listening room falls back to three demo collections (Vol. 03 is Nostalgic) whose audio is synthesised in the browser; `?demo` forces them.
 
 ## Votes
 

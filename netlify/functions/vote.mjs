@@ -1,4 +1,4 @@
-import { findCollection, isLive, json, readCatalog, store } from '../lib/common.mjs';
+import { findCollection, json, readCatalog, store } from '../lib/common.mjs';
 
 // POST /api/vote – one record per listener per song; voting again replaces it.
 export default async (req) => {
@@ -10,7 +10,9 @@ export default async (req) => {
 
     const catalog = await readCatalog();
     const song = findCollection(catalog, v.collection)?.songs[v.songId];
-    if (!song || !isLive(song)) return json({ error: 'Unknown song' }, 404);
+    // A vote needs two versions to choose between. The collection's listen-only setting isn't checked,
+    // so votes queued offline before a switch still land.
+    if (!song?.v1 || !song.v2) return json({ error: 'Unknown song' }, 404);
 
     const seconds = (n) => Math.max(0, Math.min(36000, Math.round(Number(n) || 0)));
     const votes = store('votes');

@@ -11,6 +11,8 @@ better. Votes tell KŮA what kind of music to make more of (they don't decide wh
 and listener-facing copy shouldn't say so). Sid uploads songs and manages
 collections in the Studio (`/studio`). Each collection can be heard in its own room skin,
 named after a region of KwaZuri. The main page opens on an album menu (one sleeve per collection); shared links skip it.
+Collections marked Nostalgic (`listenOnly` in the catalog, set in the Studio) have one version per song and no voting;
+the main copy stays about A/B voting, and these are always clearly tagged.
 Listeners choose Compare & vote (default) or Just listen (one version per song, straight through, no voting). Listeners can also switch to a listener style (Sketchbook,
 Graffiti, Cubist, Sona, Hieroglyph, White Room, Signal Room, Soft Room) from the Change room menu in the top left; the KwaZuri rooms stay
 the Studio's choice.
@@ -50,7 +52,7 @@ the Studio's choice.
 - **Adding or replacing a room skin**: render it from `docs/skin-prompts.md`, save as
   `public/assets/skins/<id>.jpg`, add or update its entry in `public/skins.json`, then check
   `/?calibrate&skin=<id>` and paste any moved overlay positions into that entry's `overlays`.
-- **Local preview without the API**: serve `public/` and open `/?demo` (Vol. 02 uses a skin);
+- **Local preview without the API**: serve `public/` and open `/?demo` (Vol. 02 uses a skin, Vol. 03 is Nostalgic);
   `?skin=<id>` previews any room.
 - **Full local stack**: `npm install`, put `STUDIO_PASSWORD` and `SESSION_SECRET` in `.env`,
   `npx netlify dev`.

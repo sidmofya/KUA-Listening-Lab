@@ -890,6 +890,11 @@
                 <textarea id="themeText" required maxlength="500" placeholder="e.g. 1970s Zambian album sleeves, copper and indigo, risograph texture"></textarea>
             </label>
             <div class="examples" id="themeExamples"></div>
+            <label class="field">
+                <span>Listening</span>
+                <select id="themeListen"></select>
+            </label>
+            <p class="note" id="themeListenNote" style="margin-top:6px"></p>
             <div class="row" style="margin-top:18px;justify-content:flex-end">
                 <button class="btn ghost small" type="button" id="themeCancel">Skip this collection</button>
                 <button class="btn" type="submit">Save theme</button>
@@ -998,6 +1003,15 @@
             queue = run.catch(() => {});
             return run;
         }
+
+        // Live = listeners can hear it: both versions, or just A in a Nostalgic (listen-only) collection.
+        // Same rule as isLive in netlify/lib/common.mjs.
+        const isLive = (c, s) => !!(s?.v1 && (s.v2 || c?.listenOnly));
+        const listenOptions = (listenOnly) => `<option value="vote" ${listenOnly ? '' : 'selected'}>Compare &amp; vote (A and B)</option>
+            <option value="listen" ${listenOnly ? 'selected' : ''}>Nostalgic (listen-only)</option>`;
+        const listenBlurb = (listenOnly) => (listenOnly
+            ? 'Listeners hear version A of each song, straight through, with no voting. The collection is marked Nostalgic in the room. You can add B versions any time.'
+            : 'Listeners hear A and B of each song and vote. A song goes live once it has both versions.');
 
         const findCollection = (id) => catalog.collections.find((c) => c.id === id);
         const findSong = (collectionId, title) => findCollection(collectionId)?.songs[`${collectionId}-${slug(title)}`];
@@ -1447,7 +1461,14 @@
                             if (row[k] && song?.[k === 'A' ? 'v1' : 'v2']) notes.push(['warn', `Replaces the current version ${k}.`]);
                         }
                         const willHaveA = row.A || song?.v1, willHaveB = row.B || song?.v2;
-                        if (!willHaveA || !willHaveB) notes.push(['warn', `Goes live once version ${willHaveA ? 'B' : 'A'} is uploaded.`]);
+                        if (existing?.listenOnly) {
+                            if (!willHaveA) notes.push(['warn', 'Goes live once version A is uploaded.']);
+                            if (row.B) notes.push(['', 'Version B is stored. Listeners hear it once this collection is set to Compare & vote.']);
+                        } else if (!willHaveA || !willHaveB) {
+                            // A new collection's Listening choice comes after Upload is pressed.
+                            const orNow = willHaveA && !existing?.theme ? ', or straight away if you make this a Nostalgic (listen-only) collection' : '';
+                            notes.push(['warn', `Goes live once version ${willHaveA ? 'B' : 'A'} is uploaded${orNow}.`]);
+                        }
                         if (!row.A && !row.B) notes.push(['', 'Updates the About text only.']);
                     }
                     row.notes = notes;
@@ -1535,6 +1556,8 @@
                 $('themeTitle').textContent = existing ? 'This collection needs an art theme' : 'Set the art theme';
                 $('themeName').value = existing?.name && existing.name !== collectionId ? existing.name : suggestedName || prettyName(collectionId);
                 $('themeText').value = existing?.theme || '';
+                $('themeListen').innerHTML = listenOptions(existing?.listenOnly);
+                $('themeListenNote').textContent = listenBlurb(existing?.listenOnly);
                 $('themeExamples').innerHTML = THEME_EXAMPLES.map((t) => `<button type="button">${esc(t)}</button>`).join('');
                 $('themeModal').hidden = false;
                 $('themeText').focus();
@@ -1546,11 +1569,15 @@
                 };
                 $('themeForm').onsubmit = (e) => {
                     e.preventDefault();
-                    done({ name: $('themeName').value.trim(), theme: $('themeText').value.trim() });
+                    done({ name: $('themeName').value.trim(), theme: $('themeText').value.trim(), listenOnly: $('themeListen').value === 'listen' });
                 };
                 $('themeCancel').onclick = () => done(null);
             });
         }
+
+        $('themeListen').addEventListener('change', (e) => {
+            $('themeListenNote').textContent = listenBlurb(e.target.value === 'listen');
+        });
 
         $('themeExamples').addEventListener('click', (e) => {
             if (e.target.matches('button')) $('themeText').value = e.target.textContent;
@@ -1632,7 +1659,7 @@
                                 doneBytes += file.size;
                             }
                             row.progress = 1;
-                            const live = song.v1 && song.v2;
+                            const live = isLive(collection, song);
                             if (live && !song.cover) {
                                 setNote('Generating cover…');
                                 const res = await requestCover(group.id, song.id);
@@ -1693,11 +1720,14 @@
         }
 
         // "Plays: A 42 · B 37 · 19 listeners · 12 via Just listen". A and B are the _A and _B files.
-        function playLine(songId) {
-            const p = plays.plays[songId];
+        // Songs with only an A file get one number.
+        function playLine(s) {
+            const p = plays.plays[s.id];
             if (!p) return 'Plays: none yet';
+            const people = `${p.listeners} listener${p.listeners === 1 ? '' : 's'}`;
+            if (!s.v2) return `Plays: ${p.v1.plays} · ${people}`;
             const listen = p.v1.listen + p.v2.listen;
-            return `Plays: A ${p.v1.plays} · B ${p.v2.plays} · ${p.listeners} listener${p.listeners === 1 ? '' : 's'}${listen ? ` · ${listen} via Just listen` : ''}`;
+            return `Plays: A ${p.v1.plays} · B ${p.v2.plays} · ${people}${listen ? ` · ${listen} via Just listen` : ''}`;
         }
 
         function renderResults() {
@@ -1707,7 +1737,7 @@
                 bySong.get(v.songId).push(v);
             }
             const sections = catalog.collections.map((c) => {
-                const rows = c.order.map((id) => c.songs[id]).filter((s) => s && s.v1 && s.v2).map((s) => {
+                const rows = c.order.map((id) => c.songs[id]).filter((s) => isLive(c, s)).map((s) => {
                     const list = bySong.get(s.id) || [];
                     const a = list.filter((v) => v.choseVersion === 'v1').length;
                     const b = list.length - a;
@@ -1717,9 +1747,9 @@
                         <div>${esc(s.title)}</div>
                         <div class="split">${list.length
                             ? `${a ? `<span class="a" style="width:${pa}%">A ${a} · ${pa}%</span>` : ''}${b ? `<span class="b" style="width:${100 - pa}%">B ${b} · ${100 - pa}%</span>` : ''}`
-                            : '<span class="mono">no votes yet</span>'}</div>
-                        <div class="mono">${list.length} vote${list.length === 1 ? '' : 's'}</div>
-                        <div class="mono plays">${playLine(s.id)}</div>
+                            : `<span class="mono">${c.listenOnly ? 'listen only' : 'no votes yet'}</span>`}</div>
+                        <div class="mono">${c.listenOnly && !list.length ? '' : `${list.length} vote${list.length === 1 ? '' : 's'}`}</div>
+                        <div class="mono plays">${playLine(s)}</div>
                         ${notes.length ? `<details><summary>${notes.length} note${notes.length === 1 ? '' : 's'}</summary><ul class="notes">${notes.map((v) =>
                             `<li><span class="chip ${v.choseVersion === 'v1' ? 'copper' : ''}">${v.choseVersion === 'v1' ? 'A' : 'B'}</span> ${esc(v.note)} <span class="mono">– ${esc(v.listenerName || 'anonymous')}</span></li>`
                         ).join('')}</ul></details>` : ''}
@@ -1791,11 +1821,12 @@
         function renderCollections() {
             $('collections').innerHTML = catalog.collections.map((c) => {
                 const songs = c.order.map((id) => c.songs[id]).filter(Boolean);
-                const live = songs.filter((s) => s.v1 && s.v2).length;
+                const live = songs.filter((s) => isLive(c, s)).length;
+                const withB = songs.filter((s) => s.v2).length;
                 return `<section class="card" data-c="${esc(c.id)}">
                     <div class="card-head">
                         <div>
-                            <div class="kicker">${esc(c.id)} · ${live} live · ${songs.length}/${songsPerCollection} songs</div>
+                            <div class="kicker">${esc(c.id)} · ${live} live · ${songs.length}/${songsPerCollection} songs${c.listenOnly ? ` · <span class="chip copper">NOSTALGIC · LISTEN ONLY</span>` : ''}</div>
                             <h1 style="font-size:34px;margin-top:4px">${esc(c.name)}</h1>
                         </div>
                         <div class="row">
@@ -1813,6 +1844,12 @@
                         </label>
                         ${roomPreview(skinById(c.skin))}
                     </div>
+                    <div class="room-pick">
+                        <label class="field"><span>Listening</span>
+                            <select data-field="listen">${listenOptions(c.listenOnly)}</select>
+                        </label>
+                        <p class="room-blurb"><span data-listen-blurb>${listenBlurb(c.listenOnly)}</span>${c.listenOnly && songs.length ? `<br>B versions: ${withB} of ${songs.length} songs.` : ''}</p>
+                    </div>
                     <div class="row" style="margin-top:10px;justify-content:flex-end">
                         <button class="btn ghost small" data-act="caption-all" ${live && !bulkCap?.running ? '' : 'disabled'} title="Make captions for every live song version that has none">Caption all songs</button>
                         <button class="btn ghost small" data-act="regen-all" ${live ? '' : 'disabled'}>Regenerate all covers</button>
@@ -1820,7 +1857,7 @@
                     </div>
                     <p class="note" data-bulk-status ${bulkCap?.collectionId === c.id ? '' : 'hidden'}>${bulkCap?.collectionId === c.id ? esc(bulkCap.text) : ''}</p>
                     <ol class="songs">
-                        ${songs.map((s, i) => `<li class="song" draggable="true" data-s="${esc(s.id)}">
+                        ${songs.map((s, i) => { const on = isLive(c, s); return `<li class="song" draggable="true" data-s="${esc(s.id)}">
                             <span class="handle" title="Drag to reorder">⋮⋮</span>
                             <div class="thumb ${busyCovers.has(s.id) ? 'busy' : ''}" style="${s.cover ? `background-image:url('/api/cover/${encodeURI(s.cover.key)}')` : ''}"></div>
                             <div class="song-main">
@@ -1829,16 +1866,16 @@
                                     <span class="mono">${String(i + 1).padStart(2, '0')}</span>
                                     <span class="chip ${s.v1 ? 'on' : ''}">A</span>
                                     <span class="chip ${s.v2 ? 'on' : ''}">B</span>
-                                    <span class="chip ${s.v1 && s.v2 ? 'copper' : ''}">${s.v1 && s.v2 ? 'LIVE' : 'WAITING'}</span>
+                                    <span class="chip ${on ? 'copper' : ''}">${on ? 'LIVE' : 'WAITING'}</span>
                                     ${s.cover ? `<span class="chip">${s.cover.source === 'generative' ? 'GENERATIVE COVER' : 'AI COVER'}</span>` : ''}
                                 </div>
-                                ${s.v1 && s.v2 ? '' : `<p class="note warn" style="margin:6px 0 0 6px">Missing version ${s.v1 ? 'B' : 'A'} – not playable yet. Upload <code>${esc(c.id)}_${esc(s.title)}_${s.v1 ? 'B' : 'A'}.mp3</code> (any audio format) to make it live.</p>`}
+                                ${on ? '' : `<p class="note warn" style="margin:6px 0 0 6px">Missing version ${s.v1 ? 'B' : 'A'} – not playable yet. Upload <code>${esc(c.id)}_${esc(s.title)}_${s.v1 ? 'B' : 'A'}.mp3</code> (any audio format) to make it live.</p>`}
                             </div>
                             <div class="song-actions">
                                 <div class="row">
-                                    <button class="btn ghost small" data-act="cover" ${s.v1 && s.v2 ? '' : 'disabled'} title="Generate a new cover">New cover</button>
-                                    <button class="btn ghost small" data-act="cover-gen" ${s.v1 && s.v2 ? '' : 'disabled'} title="Generative art, no AI">Generative</button>
-                                    <button class="btn ghost small" data-act="copy-link" ${s.v1 && s.v2 ? '' : 'disabled'} title="Copy the listening-room link for this song">Copy link</button>
+                                    <button class="btn ghost small" data-act="cover" ${on ? '' : 'disabled'} title="Generate a new cover">New cover</button>
+                                    <button class="btn ghost small" data-act="cover-gen" ${on ? '' : 'disabled'} title="Generative art, no AI">Generative</button>
+                                    <button class="btn ghost small" data-act="copy-link" ${on ? '' : 'disabled'} title="Copy the listening-room link for this song">Copy link</button>
                                 </div>
                                 <div class="row">
                                     <button class="btn ghost small" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
@@ -1852,8 +1889,8 @@
                                 <textarea data-lyrics placeholder="Lyrics, the story behind it, how the two versions differ…">${esc(s.lyrics)}</textarea>
                                 <div class="row" style="margin-top:6px;justify-content:flex-end"><button class="btn small" data-act="save-lyrics">Save</button></div>
                             </details>
-                            ${s.v1 && s.v2 ? capEditor(c, s) : ''}
-                        </li>`).join('')}
+                            ${on ? capEditor(c, s) : ''}
+                        </li>`; }).join('')}
                     </ol>
                     ${songs.length ? '' : '<p class="mono" style="margin-top:12px">No songs yet.</p>'}
                 </section>`;
@@ -1883,6 +1920,17 @@
             } finally {
                 busyCovers.delete(songId);
             }
+        }
+
+        // Songs that just went live because their collection became Nostalgic get what an upload
+        // would have given them: a cover, then captions (captionAll asks first).
+        async function prepareLive(collectionId) {
+            const songs = () => {
+                const c = findCollection(collectionId);
+                return c ? c.order.map((id) => c.songs[id]).filter((s) => isLive(c, s)) : [];
+            };
+            for (const s of songs().filter((x) => !x.cover)) await act('', () => makeCover(collectionId, s.id, 'auto'));
+            if (catalog.coverAI === 'openai' && songs().some((s) => ['v1', 'v2'].some((v) => needsCaptions(s, v)))) captionAll(findCollection(collectionId));
         }
 
         async function moveSong(c, order) {
@@ -1915,10 +1963,13 @@
 
         const capMark = (s, st, v) => (st.dirty[v] ? '•' : s.captions?.[v] ? '✓' : '–');
 
+        // "A ✓ · B –", with B only when the song has a B file.
+        const capMarks = (s, st) => ['v1', 'v2'].filter((v) => s[v]).map((v) => `${VER_LABEL[v]} ${capMark(s, st, v)}`).join(' · ');
+
         function capEditor(c, s) {
             const st = capFor(s.id);
             return `<details class="cap" data-cap ${st.open ? 'open' : ''}>
-                <summary>Lyrics captions · A ${capMark(s, st, 'v1')} · B ${capMark(s, st, 'v2')}</summary>
+                <summary>Lyrics captions · ${capMarks(s, st)}</summary>
                 <div class="cap-body" data-cap-body>${st.open ? capBody(c, s, st) : ''}</div>
             </details>`;
         }
@@ -1926,11 +1977,11 @@
         function capBody(c, s, st) {
             const v = st.ver, lines = st.lines[v];
             const stale = s.captions?.[v]?.audioKey && s.captions[v].audioKey !== s[v]?.key;
-            const tabs = ['v1', 'v2'].map((k) => `<button class="btn ghost small" data-cap="ver" data-v="${k}" aria-pressed="${k === v}">Version ${VER_LABEL[k]}${st.dirty[k] ? ' •' : ''}</button>`).join('');
+            const tabs = ['v1', 'v2'].map((k) => `<button class="btn ghost small" data-cap="ver" data-v="${k}" aria-pressed="${k === v}" ${s[k] ? '' : 'disabled title="No B file uploaded yet"'}>Version ${VER_LABEL[k]}${st.dirty[k] ? ' •' : ''}</button>`).join('');
             const tools = `<div class="cap-tabs">${tabs}
                     <span style="flex:1"></span>
                     <button class="btn ghost small" data-cap="gen" ${st.busy ? 'disabled' : ''} title="Transcribe this version with AI">Generate ${VER_LABEL[v]}</button>
-                    <button class="btn ghost small" data-cap="gen-both" ${st.busy ? 'disabled' : ''} title="Transcribe both versions with AI">Generate both</button>
+                    <button class="btn ghost small" data-cap="gen-both" ${st.busy || !s.v2 ? 'disabled' : ''} title="Transcribe both versions with AI">Generate both</button>
                     <button class="btn ghost small" data-cap="tap" ${st.busy ? 'disabled' : ''} title="Paste lyrics and tap as each line starts">Tap to time</button>
                 </div>`;
             const notes = [
@@ -2001,7 +2052,7 @@
             if (oldAudio && fresh && oldAudio.getAttribute('src') === fresh.getAttribute('src')) fresh.replaceWith(oldAudio);
             const list = body.querySelector('[data-cap-lines]');
             if (list) list.scrollTop = scroll;
-            li.querySelector('[data-cap] > summary').textContent = `Lyrics captions · A ${capMark(s, st, 'v1')} · B ${capMark(s, st, 'v2')}`;
+            li.querySelector('[data-cap] > summary').textContent = `Lyrics captions · ${capMarks(s, st)}`;
         }
 
         async function loadCaptions(s, v) {
@@ -2350,7 +2401,7 @@
         }
 
         async function captionAll(c) {
-            const jobs = c.order.map((id) => c.songs[id]).filter((s) => s?.v1 && s?.v2)
+            const jobs = c.order.map((id) => c.songs[id]).filter((s) => isLive(c, s))
                 .flatMap((s) => ['v1', 'v2'].filter((v) => needsCaptions(s, v)).map((v) => ({ s, v })));
             if (!jobs.length) return toast('Every live song in this collection already has captions.');
             if (!confirm(`Make and publish captions for ${jobs.length} version${jobs.length > 1 ? 's' : ''} in ${c.name}? Songs with a lyrics file use your words; the rest get AI-written words. Keep this tab open – it takes about a minute per version.`)) return;
@@ -2583,12 +2634,20 @@
             const song = songId && c.songs[songId];
 
             switch (btn.dataset.act) {
-                case 'save-collection':
+                case 'save-collection': {
+                    const listenOnly = card.querySelector('[data-field=listen]').value === 'listen';
+                    const noB = Object.values(c.songs).filter((s) => s.v1 && !s.v2).length;
+                    if (c.listenOnly && !listenOnly && noB
+                        && !confirm(`${noB} song${noB === 1 ? '' : 's'} in ${c.name} ha${noB === 1 ? 's' : 've'} no B version and will disappear from the listening room until you upload one. Switch to Compare & vote?`)) return;
+                    const turnedNostalgic = listenOnly && !c.listenOnly;
                     act('Collection saved.', () => api('/api/admin/collection', { method: 'POST', body: {
                         id: c.id, name: card.querySelector('[data-field=name]').value, theme: card.querySelector('[data-field=theme]').value,
-                        skin: card.querySelector('[data-field=skin]').value
-                    } }));
+                        skin: card.querySelector('[data-field=skin]').value, listenOnly
+                    } })).then(() => {
+                        if (turnedNostalgic && findCollection(c.id)?.listenOnly) return prepareLive(c.id);
+                    });
                     break;
+                }
                 case 'delete-collection':
                     if (confirm(`Delete ${c.name} and all ${c.order.length} songs, audio and covers? This can't be undone.`)) {
                         act('Collection deleted.', () => api('/api/admin/collection', { method: 'DELETE', body: { id: c.id } }));
@@ -2601,7 +2660,7 @@
                     if (confirm(`Generate new covers for every live song in ${c.name}?`)) {
                         act('Covers regenerated.', async () => {
                             for (const id of c.order) {
-                                if (c.songs[id].v1 && c.songs[id].v2) await makeCover(c.id, id, 'auto');
+                                if (isLive(c, c.songs[id])) await makeCover(c.id, id, 'auto');
                             }
                         });
                     }
@@ -2626,7 +2685,7 @@
                     break;
                 }
                 case 'delete-song':
-                    if (confirm(`Delete “${song.title}”, both versions and its cover?`)) {
+                    if (confirm(`Delete “${song.title}”, its audio and its cover?`)) {
                         act('Song deleted.', () => api('/api/admin/song', { method: 'DELETE', body: { collectionId: c.id, songId } }));
                     }
                     break;
@@ -2644,6 +2703,10 @@
                 const s = skinById(e.target.value), card = e.target.closest('[data-c]');
                 card.querySelector('[data-room-thumb]').style.backgroundImage = `url('${roomThumb(s)}')`;
                 card.querySelector('[data-room-blurb]').textContent = s.blurb || '';
+                return;
+            }
+            if (e.target.matches('[data-field=listen]')) {
+                e.target.closest('[data-c]').querySelector('[data-listen-blurb]').textContent = listenBlurb(e.target.value === 'listen');
                 return;
             }
             if (!e.target.matches('[data-title]')) return;
