@@ -33,7 +33,7 @@ export function slug(s) {
 
 const SESSION_DAYS = 30;
 
-function secret() {
+export function secret() {
     return process.env.SESSION_SECRET || process.env.STUDIO_PASSWORD || '';
 }
 
@@ -90,11 +90,28 @@ export function isLive(song, collection) {
     return !!(song.v1 && (song.v2 || collection.listenOnly));
 }
 
+// When a song went live: the later of its two uploads.
+export function liveAt(song) {
+    return [song.v1?.uploadedAt, song.v2?.uploadedAt].filter(Boolean).sort().pop() || song.createdAt || '';
+}
+
+// Listener updates go out by email once Resend is set up (or MAIL_DRY_RUN stores them for testing).
+export function mailReady() {
+    return !!(process.env.MAIL_DRY_RUN || (process.env.RESEND_API_KEY && process.env.UPDATES_FROM));
+}
+
+// The site's own address, for links in emails.
+export function siteUrl() {
+    return (process.env.SITE_URL || process.env.URL || 'https://listen.sidmofya.com').replace(/\/+$/, '');
+}
+
 // The listener-facing view: live songs only, in the curated order.
 // Nostalgic (listen-only) collections send version A alone, even if a B file is already stored.
 export function publicCatalog(catalog) {
     return {
         updatedAt: catalog.updatedAt,
+        // What the room offers in its Get updates form. Texts are collected now and sent once an SMS service is chosen.
+        updates: { email: mailReady(), sms: 'soon' },
         collections: catalog.collections
             .map((c) => ({
                 id: c.id,

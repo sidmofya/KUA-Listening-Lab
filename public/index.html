@@ -91,9 +91,15 @@
             font-size: 9px;
         }
 
-        .nav-albums {
+        .nav-right {
             flex: none;
             margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-albums {
+            flex: none;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -1304,6 +1310,99 @@
             margin-top: 10px;
         }
 
+        /* ---------- Get updates ---------- */
+
+        .card .checks {
+            margin-top: 16px;
+            border: 0;
+        }
+
+        .card .checks legend {
+            margin-bottom: 8px;
+        }
+
+        .check {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 11px 12px;
+            border: 1px solid var(--line-soft);
+            cursor: pointer;
+        }
+
+        .check + .check {
+            margin-top: 8px;
+        }
+
+        .check input {
+            flex: none;
+            width: 16px;
+            height: 16px;
+            margin-top: 2px;
+            accent-color: var(--copper-lt);
+        }
+
+        .check b {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .check small {
+            display: block;
+            margin-top: 2px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.68);
+        }
+
+        .check.consent {
+            margin-top: 12px;
+            border: 0;
+            padding: 0;
+        }
+
+        .phone-row {
+            display: grid;
+            grid-template-columns: 84px 1fr;
+            gap: 8px;
+        }
+
+        .phone-row .field {
+            margin-top: 0;
+        }
+
+        .upd-hp {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        .upd-error {
+            min-height: 0;
+            font-size: 13px !important;
+            color: #f3a493 !important;
+        }
+
+        .upd-error:empty {
+            display: none;
+        }
+
+        .upd-nudge {
+            display: block;
+            margin: 16px auto 0;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.75);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .upd-nudge:hover {
+            color: var(--copper-lt);
+        }
+
         .choices {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1555,9 +1654,14 @@
 <body>
     <nav class="nav">
         <div class="wordmark">AB/noCD<sup>®</sup></div>
-        <button class="nav-albums" id="navAlbums" type="button" aria-haspopup="dialog" hidden>
-            <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M1 1h4v4H1zM7 1h4v4H7zM1 7h4v4H1zM7 7h4v4H7z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Collections
-        </button>
+        <div class="nav-right">
+            <button class="nav-albums" id="navAlbums" type="button" aria-haspopup="dialog" hidden>
+                <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M1 1h4v4H1zM7 1h4v4H7zM1 7h4v4H1zM7 7h4v4H7z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Collections
+            </button>
+            <button class="nav-albums" id="navUpdates" type="button" aria-haspopup="dialog" hidden>
+                <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M1 2.5h10v7H1zM1 2.5l5 4 5-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Get updates
+            </button>
+        </div>
     </nav>
 
     <main class="stage" id="stage">
@@ -1684,6 +1788,7 @@
                 <p>Know someone with good ears? Send them this song – they'll hear it blind, just like you did.</p>
                 <button class="cta" type="button" id="thanksShare">Share this song</button>
                 <button class="cta ghost" type="button" id="thanksNext">Next song</button>
+                <button class="upd-nudge" type="button" data-updates="thanks" hidden>New songs come out about once a week. Hear them first →</button>
             </div>
         </div>
 
@@ -1696,6 +1801,45 @@
                 <button class="cta" type="button" id="doneShare">Share the collection</button>
                 <button class="cta ghost" type="button" id="doneNext">Next collection</button>
                 <button class="cta ghost" type="button" id="doneStay">Review my votes</button>
+                <button class="upd-nudge" type="button" data-updates="done" hidden>Get the next songs as soon as they’re out →</button>
+            </div>
+        </div>
+
+        <!-- Get updates: Freshly baked and Monthly, by email or text -->
+        <div class="overlay" id="updates" role="dialog" aria-modal="true" aria-labelledby="updatesTitle">
+            <form class="card" id="updatesForm" tabindex="-1" novalidate>
+                <div class="kicker">KŮA Listening Lab</div>
+                <h1 id="updatesTitle" style="margin-top:8px;font-size:44px">Hear it first.</h1>
+                <fieldset class="checks">
+                    <legend class="kicker">What you’d like</legend>
+                    <label class="check"><input type="checkbox" name="fresh" checked><span><b>Freshly baked</b><small>Each new song as it comes out of the oven, about one a week.</small></span></label>
+                    <label class="check"><input type="checkbox" name="monthly" checked><span><b>Monthly</b><small>News and the month’s new music, once a month.</small></span></label>
+                </fieldset>
+                <div class="mode-switch" role="radiogroup" aria-label="Send them by" id="updChannel">
+                    <button type="button" role="radio" data-channel="email" aria-checked="true">Email</button>
+                    <button type="button" role="radio" data-channel="sms" aria-checked="false">Text message</button>
+                </div>
+                <label class="field" id="updEmailField">
+                    <span>Email</span>
+                    <input type="email" id="updEmail" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="254">
+                </label>
+                <div id="updPhoneField" hidden>
+                    <div class="phone-row" style="margin-top:20px">
+                        <label class="field"><span>Code</span><input type="text" id="updCc" inputmode="tel" autocomplete="tel-country-code" maxlength="5" placeholder="+1"></label>
+                        <label class="field"><span>Mobile number</span><input type="tel" id="updPhone" autocomplete="tel-national" maxlength="20"></label>
+                    </div>
+                    <label class="check consent"><input type="checkbox" id="updConsent"><span><small>I agree to receive texts from KŮA at this number. Message and data rates may apply; reply STOP to stop. Texts start soon, and the first one will ask you to confirm.</small></span></label>
+                </div>
+                <input class="upd-hp" type="text" name="website" id="updHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <p class="upd-error" id="updError" role="alert"></p>
+                <button class="cta" type="submit" id="updSubmit">Sign me up</button>
+                <button class="cta ghost" type="button" id="updCancel">Not now</button>
+            </form>
+            <div class="card" id="updatesThanks" hidden>
+                <div class="kicker">KŮA Listening Lab</div>
+                <h1 style="margin-top:8px;font-size:44px" id="updThanksTitle">Check your inbox.</h1>
+                <p id="updThanksText"></p>
+                <button class="cta" type="button" id="updDone">Back to the room</button>
             </div>
         </div>
 
@@ -1773,14 +1917,17 @@
         ];
 
         let COLLECTIONS = DEMO_COLLECTIONS;
+        // What the Get updates form offers ({ email, sms }), from /api/catalog; null hides it.
+        let UPDATES = null;
 
         async function loadCatalog() {
             if (new URLSearchParams(location.search).has('demo')) return;
             try {
                 const res = await fetch('/api/catalog', { cache: 'no-cache' });
                 if (!res.ok) return;
-                const { collections } = await res.json();
+                const { collections, updates } = await res.json();
                 if (collections?.length) COLLECTIONS = collections;
+                UPDATES = updates || null;
             } catch (e) {
                 // No API (e.g. a plain static server) – stay on the demo collections.
             }
@@ -3584,6 +3731,7 @@
             $('thanksTitle').textContent = prior ? `Changed to ${pendingChoice}.` : `Voted ${pendingChoice}. Thank you.`;
             $('voteForm').hidden = true;
             $('voteThanks').hidden = false;
+            showUpdateNudges();
             $('thanksShare').focus();
         }
 
@@ -3617,7 +3765,122 @@
             $('doneText').textContent = `You've voted on all ${collection.songs.length} songs in ${collection.name}. Your votes help us know what kind of music to make more of.${more}`;
             $('doneNext').hidden = nextIdx === -1;
             $('doneNext').dataset.c = nextIdx;
+            showUpdateNudges();
             $('done').classList.add('open');
+        }
+
+        // ---------------------------------------------------------------
+        // Get updates: Freshly baked (each new song) and Monthly, by email or text.
+        // Email sign-ups confirm by email; texts are collected with consent and
+        // start once an SMS service is set up.
+        // ---------------------------------------------------------------
+
+        let updChannel = 'email';
+
+        const COUNTRY_CODES = {
+            US: '+1', CA: '+1', GB: '+44', IE: '+353', ZM: '+260', ZA: '+27', ZW: '+263', BW: '+267', MW: '+265',
+            MZ: '+258', NA: '+264', KE: '+254', TZ: '+255', UG: '+256', RW: '+250', NG: '+234', GH: '+233',
+            AU: '+61', NZ: '+64', DE: '+49', FR: '+33', NL: '+31', SE: '+46', IN: '+91', AE: '+971'
+        };
+
+        function guessCountryCode() {
+            for (const lang of navigator.languages || [navigator.language]) {
+                const region = String(lang).split('-')[1]?.toUpperCase();
+                if (COUNTRY_CODES[region]) return COUNTRY_CODES[region];
+            }
+            return '';
+        }
+
+        function showUpdateNudges() {
+            const offer = !!UPDATES?.email && !store.subscribed && !collection?.demo;
+            document.querySelectorAll('.upd-nudge').forEach((b) => b.hidden = !offer);
+        }
+
+        function setUpdChannel(ch) {
+            updChannel = ch;
+            $('updChannel').querySelectorAll('[data-channel]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.channel === ch)));
+            $('updEmailField').hidden = ch !== 'email';
+            $('updPhoneField').hidden = ch !== 'sms';
+            if (ch === 'sms' && !$('updCc').value) $('updCc').value = guessCountryCode();
+            $('updError').textContent = '';
+        }
+
+        let updSource = 'nav';
+        function openUpdates(source = 'nav') {
+            closeMenus();
+            updSource = source;
+            $('updatesForm').hidden = false;
+            $('updatesThanks').hidden = true;
+            $('updError').textContent = '';
+            $('updates').classList.add('open');
+            $('updatesForm').focus({ preventScroll: true });
+        }
+
+        function closeUpdates() {
+            $('updates').classList.remove('open');
+        }
+
+        async function submitUpdates(e) {
+            e.preventDefault();
+            const form = $('updatesForm');
+            const lists = ['fresh', 'monthly'].filter((l) => form.elements[l].checked);
+            const fail = (msg, el) => {
+                $('updError').textContent = msg;
+                el?.focus();
+            };
+            if (!lists.length) return fail('Choose at least one: Freshly baked or Monthly.', form.elements.fresh);
+            const payload = { channel: updChannel, lists, listenerId: store.listenerId, source: updSource, website: $('updHp').value };
+            if (updChannel === 'email') {
+                payload.email = $('updEmail').value.trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)) return fail('That email address doesn’t look right.', $('updEmail'));
+            } else {
+                const number = $('updPhone').value.trim();
+                const cc = $('updCc').value.trim().replace(/^\+?/, '+');
+                // A number typed with its own +code wins; otherwise drop a trunk 0 (097… → +26097… is wrong).
+                payload.phone = number.startsWith('+') ? number : `${cc}${number.replace(/^0+/, '')}`;
+                if (number.replace(/\D/g, '').length < 6) return fail('Enter your mobile number.', $('updPhone'));
+                if (!number.startsWith('+') && cc.length < 2) return fail('Add your country code, e.g. +260.', $('updCc'));
+                payload.consent = $('updConsent').checked;
+                if (!payload.consent) return fail('Tick the box to agree to receive texts.', $('updConsent'));
+            }
+            $('updSubmit').disabled = true;
+            try {
+                const res = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) return fail(data.error || 'Something went wrong. Try again in a minute.');
+            } catch (err) {
+                return fail('You seem to be offline. Try again when you’re connected.');
+            } finally {
+                $('updSubmit').disabled = false;
+            }
+            store.subscribed = updChannel;
+            saveStore();
+            showUpdateNudges();
+            const what = lists.length === 2 ? 'Freshly baked and the monthly update' : lists[0] === 'fresh' ? 'Freshly baked' : 'the monthly update';
+            $('updThanksTitle').textContent = updChannel === 'email' ? 'Check your inbox.' : 'You’re on the list.';
+            $('updThanksText').textContent = updChannel === 'email'
+                ? `We’ve sent a link to ${payload.email}. Tap it to confirm, and ${what} will start arriving. (No email in a few minutes? Look in spam or promotions.)`
+                : `Texts start soon. The first one will ask you to confirm, then ${what} will follow.`;
+            $('updatesForm').hidden = true;
+            $('updatesThanks').hidden = false;
+            $('updDone').focus();
+        }
+
+        function initUpdates() {
+            if (!UPDATES?.email) return;
+            $('navUpdates').hidden = false;
+            $('navUpdates').addEventListener('click', () => openUpdates('nav'));
+            document.querySelectorAll('[data-updates]').forEach((b) => b.addEventListener('click', () => openUpdates(b.dataset.updates)));
+            $('updChannel').addEventListener('click', (e) => {
+                const b = e.target.closest('[data-channel]');
+                if (b) setUpdChannel(b.dataset.channel);
+            });
+            $('updatesForm').addEventListener('submit', submitUpdates);
+            $('updCancel').addEventListener('click', closeUpdates);
+            $('updDone').addEventListener('click', closeUpdates);
+            $('updates').addEventListener('click', (e) => {
+                if (e.target === $('updates')) closeUpdates();
+            });
         }
 
         // ---------------------------------------------------------------
@@ -4331,6 +4594,10 @@
             });
 
             document.addEventListener('keydown', (e) => {
+                if ($('updates').classList.contains('open')) {
+                    if (e.key === 'Escape') closeUpdates();
+                    return;
+                }
                 if (e.target.closest('input, textarea')) return;
                 if (e.key === 'Escape') {
                     if ($('albums').classList.contains('open')) {
@@ -4351,6 +4618,7 @@
                 }
             });
 
+            initUpdates();
             initDrum();
             initRoomPicker();
             showRoomPicker();
